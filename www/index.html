@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>המשימות שלי</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: one-handed phone app. Header + filter tabs on top, task sections scroll, composer with big mic pinned to the bottom. */
+:root {
+  --bg: #f2f4f6;
+  --surface: #ffffff;
+  --ink: #14202b;
+  --muted: #5d6b78;
+  --line: #dde3e8;
+  --accent: #1f4fd8;
+  --accent-ink: #ffffff;
+  --home: #c4512f;
+  --home-bg: #fbe9e2;
+  --work: #2b4fc7;
+  --work-bg: #e3e9fb;
+  --late: #b3261e;
+  --ok: #1e7a4c;
+  --font: "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
+}
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161d; --surface: #18222c; --ink: #e8eef3; --muted: #93a2b0; --line: #2a3745;
+    --accent: #6f93ff; --accent-ink: #0b1220;
+    --home: #ff9a7a; --home-bg: #3a2620; --work: #9db3ff; --work-bg: #1f2a4d;
+    --late: #ff8a80; --ok: #6fd6a0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161d; --surface: #18222c; --ink: #e8eef3; --muted: #93a2b0; --line: #2a3745;
+  --accent: #6f93ff; --accent-ink: #0b1220;
+  --home: #ff9a7a; --home-bg: #3a2620; --work: #9db3ff; --work-bg: #1f2a4d;
+  --late: #ff8a80; --ok: #6fd6a0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.45; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap {
+  max-width: 640px; margin: 0 auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 150px;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px 4px; }
+h1 { font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+.today { color: var(--muted); font-size: .9rem; }
+.icon-btn {
+  min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
+
+.tabs { display: flex; gap: 8px; padding-block: 12px; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+.tab {
+  flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.tab .n { font-weight: 500; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tab[aria-selected="true"] .n { color: inherit; opacity: .75; }
+
+.section { margin-top: 18px; }
+.section h2 { font-size: .8rem; letter-spacing: .06em; font-weight: 700; color: var(--muted); margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+.section.late h2 { color: var(--late); }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 6px 4px 12px; }
+.task-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.check {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; background: none; border: none; display: grid; place-items: center;
+}
+.check span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+.check svg { width: 16px; height: 16px; opacity: 0; stroke: var(--accent-ink); }
+.task.done .check span { background: var(--ok); border-color: var(--ok); }
+.task.done .check svg { opacity: 1; }
+.body { flex: 1; min-width: 0; background: none; border: none; text-align: start; padding: 8px 0; }
+.title { font-weight: 500; overflow-wrap: anywhere; }
+.task.done .title { text-decoration: line-through; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; font-size: .85rem; color: var(--muted); }
+.meta .when.late { color: var(--late); font-weight: 700; }
+.chip { border: none; border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 700; min-height: 24px; }
+.chip.home { background: var(--home-bg); color: var(--home); }
+.chip.work { background: var(--work-bg); color: var(--work); }
+.chip.ex { background: transparent; border: 1px dashed var(--line); color: var(--muted); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 10px; }
+.actions button, .actions a {
+  min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+  display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); font-size: .95rem;
+}
+.actions .danger { color: var(--late); }
+.prog { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+.subs { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 6px; display: flex; flex-direction: column; }
+.sub { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.scheck { flex: none; width: 44px; height: 44px; background: none; border: none; display: grid; place-items: center; }
+.scheck span { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--muted); display: grid; place-items: center; }
+.scheck svg { width: 14px; height: 14px; opacity: 0; stroke: var(--accent-ink); }
+.sub.done .scheck span { background: var(--ok); border-color: var(--ok); }
+.sub.done .scheck svg { opacity: 1; }
+.sub .stxt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sub.done .stxt { text-decoration: line-through; color: var(--muted); }
+.sdel { flex: none; width: 44px; height: 44px; background: none; border: none; color: var(--muted); font-size: 1.3rem; }
+.subform { display: flex; gap: 8px; padding: 4px 0 8px; }
+.subtxt { flex: 1; min-width: 0; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 0 12px; }
+.subform button { flex: none; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 1.3rem; }
+.snip { color: var(--muted); font-size: .88rem; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; white-space: pre-line; }
+.notes { border-top: 1px dashed var(--line); margin-top: 4px; padding: 10px 0 6px; }
+.notetxt { width: 100%; min-height: 84px; resize: vertical; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 10px 12px; }
+.notes label { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.empty { text-align: center; color: var(--muted); padding: 48px 12px; }
+.empty strong { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 4px; }
+.hint { font-size: .85rem; color: var(--muted); margin-top: 20px; }
+
+.composer {
+  position: fixed; inset-inline: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); z-index: 6;
+  padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+}
+.composer-in { max-width: 640px; margin: 0 auto; }
+form { display: flex; gap: 8px; align-items: stretch; }
+#txt {
+  flex: 1; min-width: 0; min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); font: inherit; padding: 0 14px;
+}
+#txt::placeholder { color: var(--muted); }
+.mic, .send { flex: none; width: 52px; min-height: 52px; border-radius: 14px; border: none; display: grid; place-items: center; }
+.mic { background: var(--accent); color: var(--accent-ink); }
+.mic.live { background: var(--late); color: #fff; animation: pulse 1.2s ease-in-out infinite; }
+.send { background: var(--surface); border: 1px solid var(--line); }
+.mic svg, .send svg { width: 24px; height: 24px; }
+.eg { font-size: .8rem; color: var(--muted); margin: 6px 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .mic.live { animation: none; } }
+
+.toast {
+  position: fixed; inset-inline: 16px; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); z-index: 8; max-width: 608px; margin: 0 auto;
+  background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between;
+}
+.toast button { background: none; border: 1px solid currentColor; border-radius: 8px; min-height: 36px; padding: 0 12px; color: inherit; }
+</style>
+
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+  <header>
+    <div>
+      <h1>המשימות שלי</h1>
+      <div class="today" id="today"></div>
+    </div>
+    <button class="icon-btn" id="bell" type="button" aria-pressed="false" aria-label="הפעלת התראות">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span id="bellTxt">התראות</span>
+    </button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="סינון משימות">
+    <button class="tab" role="tab" data-f="all" aria-selected="true">הכל <span class="n" id="n-all"></span></button>
+    <button class="tab" role="tab" data-f="home" aria-selected="false">בית <span class="n" id="n-home"></span></button>
+    <button class="tab" role="tab" data-f="work" aria-selected="false">עבודה <span class="n" id="n-work"></span></button>
+  </div>
+
+  <main id="sections"></main>
+  <p class="hint" id="hint">משימות הדוגמה מסומנות ב"דוגמה". אפשר למחוק אותן.</p>
+</div>
+
+<div class="composer">
+  <div class="composer-in" dir="rtl" lang="he">
+    <form id="form" autocomplete="off">
+      <button class="mic" id="mic" type="button" aria-label="הקלטה קולית">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <input id="txt" type="text" enterkeyhint="send" placeholder="מה צריך לזכור?" aria-label="משימה חדשה">
+      <button class="send" type="submit" aria-label="הוספה">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </form>
+    <div class="eg" id="eg">תתי־משימות: לקוחה כהן: לשלוח הצעה, להתקשר, לתאם פגישה</div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden dir="rtl"><span id="toastMsg"></span><button type="button" id="toastBtn">אישור</button></div>
+
+<script>
+document.documentElement.setAttribute('dir', 'rtl');
+document.documentElement.setAttribute('lang', 'he');
+
+/* PARSER-START */
+function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+function parseTask(raw, now) {
+  now = now || new Date();
+  let s = ' ' + raw.trim() + ' ';
+  const cut = (re) => { const m = s.match(re); if (m) s = s.replace(re, ' '); return m; };
+  let day = null, h = null, mi = 0, period = null, relDue = null, hasTime = false;
+
+  // relative: "בעוד 20 דקות", "בעוד שעתיים"
+  let m = cut(/\sבעוד\s+(\d+)\s*(דקות|דקה|שעות|שעה|ימים|יום|שבועות|שבוע)(?=\s)/);
+  if (m) {
+    const n = +m[1], u = m[2];
+    if (u.startsWith('דק')) relDue = new Date(now.getTime() + n * 60000);
+    else if (u.startsWith('שעו') || u === 'שעה') relDue = new Date(now.getTime() + n * 3600000);
+    else if (u.startsWith('יו') || u.startsWith('ימ')) day = addDays(startOfDay(now), n);
+    else day = addDays(startOfDay(now), 7 * n);
+  } else if ((m = cut(/\sבעוד\s+(חצי שעה|שעתיים|שעה|יומיים|יום|שבוע)(?=\s)/))) {
+    const w = m[1];
+    if (w === 'חצי שעה') relDue = new Date(now.getTime() + 1800000);
+    else if (w === 'שעה') relDue = new Date(now.getTime() + 3600000);
+    else if (w === 'שעתיים') relDue = new Date(now.getTime() + 7200000);
+    else if (w === 'יום') day = addDays(startOfDay(now), 1);
+    else if (w === 'יומיים') day = addDays(startOfDay(now), 2);
+    else day = addDays(startOfDay(now), 7);
+  }
+
+  if (!relDue && !day) {
+    if (cut(/\sמחרתיים(?=\s)/)) day = addDays(startOfDay(now), 2);
+    else if (cut(/\sמחר(?=\s)/)) day = addDays(startOfDay(now), 1);
+    else if (cut(/\sהיום(?=\s)/)) day = startOfDay(now);
+    else if ((m = cut(/\s(?:ביום|יום)\s+(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(?=\s)/))) {
+      const w = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'].indexOf(m[1]);
+      day = addDays(startOfDay(now), ((w - now.getDay() + 7) % 7) || 7);
+    } else if (cut(/\sבשבת(?=\s)/)) {
+      day = addDays(startOfDay(now), ((6 - now.getDay() + 7) % 7) || 7);
+    } else if ((m = cut(/\s(\d{1,2})\/(\d{1,2})(?=\s)/))) {
+      let d = new Date(now.getFullYear(), +m[2] - 1, +m[1]);
+      if (d < startOfDay(now)) d = new Date(now.getFullYear() + 1, +m[2] - 1, +m[1]);
+      day = d;
+    }
+  }
+
+  if ((m = cut(/\s(?:בשעה\s*|ב[-־]?)(\d{1,2})(?::(\d{2}))?(?=\s)/))) { h = +m[1]; mi = m[2] ? +m[2] : 0; }
+  else if ((m = cut(/\s(\d{1,2}):(\d{2})(?=\s)/))) { h = +m[1]; mi = +m[2]; }
+
+  m = cut(/\s(בבוקר|הבוקר|בצהריים|בצהרים|אחה["״]צ|אחר הצהריים|אחרי הצהריים|בערב|הערב|בלילה)(?=\s)/);
+  if (m) {
+    const w = m[1];
+    period = /בוקר/.test(w) ? 'am' : /צהר/.test(w) && !/אחר|אחרי/.test(w) ? 'noon' : /אחה|אחר|אחרי/.test(w) ? 'pm' : 'eve';
+    if (!day && /^ה/.test(w)) day = startOfDay(now);
+  }
+
+  let due = null;
+  if (relDue) { due = relDue; hasTime = true; }
+  else {
+    if (h === null && period) { h = { am: 9, noon: 13, pm: 16, eve: 19 }[period]; mi = 0; }
+    if (h !== null) {
+      if (period === 'eve' || period === 'pm') { if (h < 12) h += 12; }
+      else if (period === 'noon') { if (h <= 5) h += 12; }
+      else if (!period && h >= 1 && h <= 6) h += 12;
+      hasTime = true;
+      if (day) { due = new Date(day); due.setHours(h, mi, 0, 0); }
+      else {
+        due = new Date(startOfDay(now)); due.setHours(h, mi, 0, 0);
+        if (due <= now) due = addDays(due, 1);
+      }
+    } else if (day) { due = new Date(day); due.setHours(9, 0, 0, 0); }
+  }
+
+  s = s.replace(/^\s*(?:תזכיר(?:י)?\s+לי\s*|לא לשכוח\s*|צריכה?\s+)/, ' ');
+  let title = s.replace(/\s+/g, ' ').trim();
+  if (!title) title = raw.trim();
+
+  let cat = null;
+  if (/עבודה|משרד|פגישה|לקוח|לקוחה|דוח|מייל|ישיבה|צוות|מנהל|מצגת|הצעת מחיר/.test(raw)) cat = 'work';
+  else if (/בית|ילדים|ילד|גן|קניות|סופר|ארוחה|כביסה|רופא|משפחה|חשבון|תור|מכולת/.test(raw)) cat = 'home';
+
+  return { title, due: due ? due.getTime() : null, hasTime, cat };
+}
+/* PARSER-END */
+
+const KEY = 'my-tasks-v1';
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const P = (window.Capacitor && window.Capacitor.Plugins) || {};
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CAT = { home: 'בית', work: 'עבודה' };
+const DOW = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+let filter = 'all', openId = null, tasks = load();
+
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) return v; } catch (e) {}
+  const now = new Date(), t = (d, h) => { const x = addDays(startOfDay(now), d); x.setHours(h, 0, 0, 0); return x.getTime(); };
+  return [
+    { id: 1, title: 'להתקשר לרופא ולקבוע תור', cat: 'home', due: t(1, 9), hasTime: true, done: false, example: true },
+    { id: 2, title: 'לשלוח דוח שבועי למנהל', cat: 'work', due: t(0, 17), hasTime: true, done: false, example: true },
+    { id: 3, title: 'קניות לשבת', cat: 'home', due: null, hasTime: false, done: false, example: true }
+  ];
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {}
+  if (NATIVE) nativeSync();
+}
+/* Android app: keep the widgets and the reminders in step with the list */
+let syncTimer;
+function nativeSync() {
+  try { P.TasksBridge.save({ json: JSON.stringify(tasks) }); } catch (e) {}
+  clearTimeout(syncTimer); syncTimer = setTimeout(scheduleReminders, 400);
+}
+async function scheduleReminders() {
+  const LN = P.LocalNotifications; if (!LN) return;
+  try {
+    const pend = await LN.getPending();
+    if (pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
+    const now = Date.now();
+    const list = tasks.filter((t) => !t.done && t.due && t.due > now).slice(0, 60).map((t) => ({
+      id: t.id % 2147483647, title: 'תזכורת', body: t.title, channelId: 'reminders',
+      schedule: { at: new Date(t.due), allowWhileIdle: true }
+    }));
+    if (list.length) await LN.schedule({ notifications: list });
+  } catch (e) {}
+}
+async function setupNotifications() {
+  const LN = P.LocalNotifications; if (!LN) return;
+  try {
+    await LN.createChannel({ id: 'reminders', name: 'תזכורות', importance: 4, vibration: true, visibility: 1 });
+    const st = await LN.checkPermissions();
+    if (st.display === 'prompt' || st.display === 'prompt-with-rationale') await LN.requestPermissions();
+  } catch (e) {}
+  bellState();
+}
+async function handleLaunch() {
+  if (!NATIVE) return;
+  try {
+    const r = await P.TasksBridge.launchAction();
+    if (r.action === 'voice') $('mic').click();
+    else if (r.action === 'add') $('txt').focus();
+  } catch (e) {}
+}
+async function nativeResume() {
+  try {
+    const r = await P.TasksBridge.load();
+    if (r.dirty && r.json) { tasks = JSON.parse(r.json); try { localStorage.setItem(KEY, r.json); } catch (e) {} render(); scheduleReminders(); }
+  } catch (e) {}
+  handleLaunch();
+}
+
+function whenLabel(t) {
+  if (!t.due) return '';
+  const d = new Date(t.due), today = startOfDay(new Date()), diff = Math.round((startOfDay(d) - today) / 864e5);
+  const hhmm = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  let dl = diff === 0 ? 'היום' : diff === 1 ? 'מחר' : diff === -1 ? 'אתמול' : 'יום ' + DOW[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1);
+  return t.hasTime ? dl + ' · ' + hhmm : dl;
+}
+function bucket(t, now) {
+  if (t.done) return 'done';
+  if (!t.due) return 'none';
+  const dd = startOfDay(new Date(t.due)), today = startOfDay(now);
+  if (t.hasTime ? t.due < now.getTime() : dd < today) return 'late';
+  if (+dd === +today) return 'today';
+  if (+dd === +addDays(today, 1)) return 'tomorrow';
+  return 'later';
+}
+const SECTIONS = [['late', 'באיחור'], ['today', 'היום'], ['tomorrow', 'מחר'], ['later', 'בקרוב'], ['none', 'בלי תאריך'], ['done', 'הושלמו']];
+
+function calLink(t) {
+  const p = (n) => String(n).padStart(2, '0');
+  const f = (d) => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  const d = new Date(t.due);
+  let dates;
+  if (t.hasTime) { const e = new Date(t.due + 1800000); dates = f(d) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00/' + f(e) + 'T' + p(e.getHours()) + p(e.getMinutes()) + '00'; }
+  else dates = f(d) + '/' + f(addDays(d, 1));
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t.title) + '&dates=' + dates;
+}
+
+function render() {
+  const now = new Date();
+  $('today').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const open = tasks.filter((t) => !t.done);
+  $('n-all').textContent = open.length;
+  $('n-home').textContent = open.filter((t) => t.cat === 'home').length;
+  $('n-work').textContent = open.filter((t) => t.cat === 'work').length;
+  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.f === filter));
+
+  const shown = tasks.filter((t) => filter === 'all' || t.cat === filter);
+  const groups = {};
+  shown.forEach((t) => (groups[bucket(t, now)] = groups[bucket(t, now)] || []).push(t));
+  let html = '';
+  SECTIONS.forEach(([k, label]) => {
+    let list = groups[k]; if (!list) return;
+    list = list.slice().sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+    if (k === 'done') list = list.slice(-8).reverse();
+    html += '<section class="section ' + k + '"><h2>' + label + ' · ' + list.length + '</h2><div class="list">' + list.map((t) => row(t, k)).join('') + '</div></section>';
+  });
+  if (!html) html = '<div class="empty"><strong>אין משימות כאן</strong>הקלידי או הקליטי משהו בשורה שלמטה.</div>';
+  $('sections').innerHTML = html;
+  $('hint').hidden = !tasks.some((t) => t.example);
+}
+function row(t, k) {
+  const isOpen = openId === t.id;
+  const when = whenLabel(t);
+  const subs = t.subs || [];
+  return '<article class="task' + (t.done ? ' done' : '') + '">' +
+    '<div class="task-main">' +
+    '<button class="check" data-act="done" data-id="' + t.id + '" aria-label="' + (t.done ? 'החזרת המשימה' : 'סימון כבוצע') + '"><span><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>' +
+    '<button class="body" data-act="open" data-id="' + t.id + '" aria-expanded="' + isOpen + '"><div class="title">' + esc(t.title) + '</div>' + (t.note && !isOpen ? '<div class="snip">' + esc(t.note) + '</div>' : '') +
+    '<div class="meta">' + (when ? '<span class="when' + (k === 'late' ? ' late' : '') + '">' + when + '</span>' : '') +
+    '<span class="chip ' + t.cat + '">' + CAT[t.cat] + '</span>' + (subs.length ? '<span class="prog">' + subs.filter((s) => s.done).length + '/' + subs.length + ' תתי־משימות</span>' : '') + (t.example ? '<span class="chip ex">דוגמה</span>' : '') + '</div></button>' +
+    '</div>' +
+    (isOpen ? '<div class="notes"><label for="note-' + t.id + '">הערות</label><textarea class="notetxt" id="note-' + t.id + '" data-id="' + t.id + '" placeholder="טלפון, כתובת, פרטים לזכור...">' + esc(t.note || '') + '</textarea></div>' : '') +
+    (isOpen ? '<div class="subs">' + subs.map((s) =>
+      '<div class="sub' + (s.done ? ' done' : '') + '"><button class="scheck" data-act="stoggle" data-id="' + t.id + '" data-sid="' + s.id + '" aria-label="סימון תת־משימה"><span><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button><span class="stxt">' + esc(s.text) + '</span><button class="sdel" data-act="sdel" data-id="' + t.id + '" data-sid="' + s.id + '" aria-label="מחיקת תת־משימה">×</button></div>').join('') +
+      '<form class="subform" data-id="' + t.id + '" autocomplete="off"><input class="subtxt" id="sub-' + t.id + '" type="text" enterkeyhint="send" placeholder="הוספת תת־משימה" aria-label="תת־משימה חדשה"><button type="submit" aria-label="הוספת תת־משימה">+</button></form></div>' : '') +
+    (isOpen ? '<div class="actions">' +
+      '<button data-act="cat" data-id="' + t.id + '">העברה ל' + (t.cat === 'home' ? 'עבודה' : 'בית') + '</button>' +
+      '<button data-act="snooze" data-id="' + t.id + '">דחייה למחר</button>' +
+      (t.due ? '<a href="' + calLink(t) + '" target="_blank" rel="noopener">הוספה ליומן</a>' : '') +
+      '<button class="danger" data-act="del" data-id="' + t.id + '">מחיקה</button></div>' : '') +
+    '</article>';
+}
+
+$('sections').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const t = tasks.find((x) => x.id === +b.dataset.id); if (!t) return;
+  const a = b.dataset.act;
+  if (a === 'stoggle') { const s = (t.subs || []).find((x) => x.id === +b.dataset.sid); if (s) s.done = !s.done; }
+  else if (a === 'sdel') { t.subs = (t.subs || []).filter((x) => x.id !== +b.dataset.sid); }
+  else if (a === 'done') { t.done = !t.done; }
+  else if (a === 'open') { openId = openId === t.id ? null : t.id; }
+  else if (a === 'cat') { t.cat = t.cat === 'home' ? 'work' : 'home'; }
+  else if (a === 'snooze') {
+    const base = t.due ? new Date(Math.max(t.due, Date.now())) : new Date();
+    const n = addDays(base, 1); if (!t.due) n.setHours(9, 0, 0, 0);
+    t.due = n.getTime(); t.notified = false;
+    toast('נדחה ל' + whenLabel(t));
+  }
+  else if (a === 'del') { tasks = tasks.filter((x) => x !== t); openId = null; }
+  save(); render();
+});
+$('sections').addEventListener('input', (e) => {
+  const n = e.target.closest('.notetxt'); if (!n) return;
+  const t = tasks.find((x) => x.id === +n.dataset.id); if (!t) return;
+  t.note = n.value; save();
+});
+$('sections').addEventListener('submit', (e) => {
+  const f = e.target.closest('.subform'); if (!f) return;
+  e.preventDefault();
+  const t = tasks.find((x) => x.id === +f.dataset.id); const inp = f.querySelector('.subtxt');
+  const txt = inp.value.trim(); if (!t || !txt) return;
+  splitItems(txt).forEach((s, i) => { (t.subs = t.subs || []).push({ id: Date.now() + i, text: s, done: false }); });
+  save(); render();
+  const again = document.getElementById('sub-' + t.id); if (again) again.focus();
+});
+document.querySelector('.tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return; filter = b.dataset.f; render();
+});
+
+let toastTimer;
+function toast(msg, persist) {
+  $('toastMsg').textContent = msg; $('toast').hidden = false;
+  clearTimeout(toastTimer); if (!persist) toastTimer = setTimeout(() => ($('toast').hidden = true), 3500);
+}
+$('toastBtn').addEventListener('click', () => ($('toast').hidden = true));
+
+function splitItems(s) { return s.split(/[,،\n]+/).map((x) => x.trim()).filter(Boolean); }
+function addFromText(raw) {
+  raw = raw.trim(); if (!raw) return;
+  // "לקוחה כהן: לשלוח הצעה, להתקשר, לתאם פגישה" -> a task with sub-tasks (colon followed by a space, so 14:30 is untouched)
+  let head = raw, items = [];
+  const cm = raw.match(/^(.+?):\s+(.+)$/s);
+  if (cm) { head = cm[1]; items = splitItems(cm[2]); }
+  const p = parseTask(head);
+  const t = { id: Date.now(), title: p.title, cat: p.cat || (filter !== 'all' ? filter : 'home'), due: p.due, hasTime: p.hasTime, done: false,
+    subs: items.map((x, i) => ({ id: Date.now() + i + 1, text: x, done: false })) };
+  tasks.push(t); save(); render();
+  toast('נוספה (' + CAT[t.cat] + '): ' + t.title + (items.length ? ' · ' + items.length + ' תתי־משימות' : '') + (t.due ? ' · ' + whenLabel(t) : ''));
+}
+$('form').addEventListener('submit', (e) => { e.preventDefault(); addFromText($('txt').value); $('txt').value = ''; });
+
+/* voice */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+$('mic').addEventListener('click', () => {
+  if (NATIVE && P.SpeechRecognizer) { nativeListen(); return; }
+  if (listening && rec) { rec.stop(); return; }
+  if (!SR) { voiceFallback(); return; }
+  try {
+    rec = new SR(); rec.lang = 'he-IL'; rec.interimResults = true; rec.continuous = false;
+    let finalText = '';
+    rec.onstart = () => { listening = true; $('mic').classList.add('live'); $('txt').placeholder = 'מקשיבה...'; };
+    rec.onresult = (ev) => {
+      let txt = ''; for (const r of ev.results) { txt += r[0].transcript; if (r.isFinal) finalText = txt; }
+      $('txt').value = txt;
+    };
+    rec.onerror = () => voiceFallback();
+    rec.onend = () => {
+      listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'מה צריך לזכור?';
+      if (finalText) { addFromText(finalText); $('txt').value = ''; }
+    };
+    rec.start();
+  } catch (err) { voiceFallback(); }
+});
+async function nativeListen() {
+  if (listening) { try { P.SpeechRecognizer.stop(); } catch (e) {} return; }
+  listening = true; $('mic').classList.add('live'); $('txt').placeholder = 'מקשיבה...';
+  try {
+    const r = await P.SpeechRecognizer.listen({ lang: 'he-IL' });
+    const text = (r.matches && r.matches[0]) || '';
+    if (text) addFromText(text); else toast('לא שמעתי, נסי שוב.');
+  } catch (e) {
+    if (e.code === 'no-speech') toast('לא שמעתי, נסי שוב.');
+    else if (e.code === 'denied') toast('אין הרשאה למיקרופון. אפשר לאשר בהגדרות הטלפון.');
+    else voiceFallback();
+  }
+  listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'מה צריך לזכור?';
+}
+function voiceFallback() {
+  listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'מה צריך לזכור?';
+  $('txt').focus();
+  toast('הקלטה לא זמינה כאן. לחצי על המיקרופון שבמקלדת של הטלפון ודברי.');
+}
+
+/* reminders while the page is open */
+async function bellState() {
+  let on = 'Notification' in window && Notification.permission === 'granted';
+  if (NATIVE && P.LocalNotifications) { try { on = (await P.LocalNotifications.checkPermissions()).display === 'granted'; } catch (e) {} }
+  $('bell').setAttribute('aria-pressed', on); $('bellTxt').textContent = on ? 'התראות פעילות' : 'התראות';
+}
+$('bell').addEventListener('click', async () => {
+  if (NATIVE && P.LocalNotifications) {
+    try { await P.LocalNotifications.requestPermissions(); } catch (e) {}
+    bellState(); scheduleReminders(); return;
+  }
+  try {
+    if (!('Notification' in window)) { toast('התראות לא נתמכות כאן. להתראה שתצלצל כשהטלפון נעול, הוסיפי ליומן.'); return; }
+    Notification.requestPermission().then(bellState);
+  } catch (e) { toast('התראות לא נתמכות כאן. להתראה שתצלצל כשהטלפון נעול, הוסיפי ליומן.'); }
+});
+function checkDue() {
+  const now = Date.now(); let changed = false;
+  tasks.forEach((t) => {
+    if (!t.done && t.due && t.hasTime && t.due <= now && !t.notified && now - t.due < 6 * 3600000) {
+      t.notified = true; changed = true;
+      try { if (!NATIVE && 'Notification' in window && Notification.permission === 'granted') new Notification('תזכורת', { body: t.title }); } catch (e) {}
+      toast('תזכורת: ' + t.title, true);
+    }
+  });
+  if (changed) { save(); render(); }
+}
+setInterval(checkDue, 20000); setInterval(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#sections') && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render(); }, 60000);
+bellState(); render(); checkDue();
+if (NATIVE) {
+  (async () => {
+    try { const r = await P.TasksBridge.load(); if (r.json) { tasks = JSON.parse(r.json); render(); } else { save(); } } catch (e) {}
+    setupNotifications(); scheduleReminders(); handleLaunch();
+  })();
+  window.addEventListener('launchaction', handleLaunch);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) nativeResume(); });
+}
+</script>
+</body>
+</html>

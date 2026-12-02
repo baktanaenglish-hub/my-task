@@ -1,0 +1,52 @@
+# Builds the Android app (APK). Every push to main publishes it as the "latest" GitHub release,
+# so it can be downloaded straight to the phone: Releases -> latest -> MyTasks.apk
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk MyTasks.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyTasks-apk
+          path: MyTasks.apk
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest MyTasks.apk \
+            --target "$GITHUB_SHA" \
+            --title "המשימות שלי (גרסה 1.0.${{ github.run_number }})" \
+            --notes "להתקנה: מורידים את MyTasks.apk בטלפון, פותחים אותו ומאשרים התקנה ממקור לא ידוע. גרסה חדשה מותקנת מעל הישנה והמשימות נשמרות."

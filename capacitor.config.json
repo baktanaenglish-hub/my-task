@@ -1,0 +1,6 @@
+{
+  "appId": "com.mytasks.app",
+  "appName": "המשימות שלי",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_title">המשימות שלי</string>
+    <string name="w_empty">אין משימות פתוחות</string>
+    <string name="w_voice">הוספה בקול</string>
+    <string name="w_add">הוספה בהקלדה</string>
+    <string name="w_desc_list">רשימת המשימות הפתוחות. לחיצה על משימה מסמנת אותה כבוצעה.</string>
+    <string name="w_desc_quick">הוספה מהירה של משימה בקול או בהקלדה.</string>
+</resources>
