@@ -119,6 +119,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .notes { border-top: 1px dashed var(--line); margin-top: 4px; padding: 10px 0 6px; }
 .notetxt { width: 100%; min-height: 84px; resize: vertical; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 10px 12px; }
 .notes label { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+[hidden] { display: none !important; }
+.backup { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.backup button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.impbox { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.impbox textarea { width: 100%; min-height: 110px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; padding: 10px 12px; }
+.impbox .row { display: flex; gap: 8px; }
+.impbox button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.impbox button.plain { background: var(--surface); color: var(--ink); font-weight: 400; }
 .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
 .empty strong { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 4px; }
 .hint { font-size: .85rem; color: var(--muted); margin-top: 20px; }
@@ -172,6 +180,15 @@ form { display: flex; gap: 8px; align-items: stretch; }
   </div>
 
   <main id="sections"></main>
+  <div class="backup">
+    <button type="button" id="exp">העתקת כל המשימות</button>
+    <button type="button" id="imp">ייבוא משימות</button>
+  </div>
+  <div class="impbox" id="impbox" hidden>
+    <label for="impta" id="implbl">הדביקי כאן את המשימות שהועתקו</label>
+    <textarea id="impta" dir="ltr" spellcheck="false"></textarea>
+    <div class="row"><button type="button" id="impgo">ייבוא</button><button type="button" class="plain" id="impx">סגירה</button></div>
+  </div>
   <p class="hint" id="hint">משימות הדוגמה מסומנות ב"דוגמה". אפשר למחוק אותן.</p>
 </div>
 
@@ -475,6 +492,31 @@ function addFromText(raw) {
   toast('נוספה (' + CAT[t.cat] + '): ' + t.title + (items.length ? ' · ' + items.length + ' תתי־משימות' : '') + (t.due ? ' · ' + whenLabel(t) : ''));
 }
 $('form').addEventListener('submit', (e) => { e.preventDefault(); addFromText($('txt').value); $('txt').value = ''; });
+
+/* backup: copy everything out, paste it in on another device */
+$('exp').addEventListener('click', () => {
+  const text = JSON.stringify(tasks.filter((t) => !t.example));
+  const fallback = () => {
+    $('implbl').textContent = 'סמני את כל הטקסט, העתיקי אותו והדביקי באפליקציה החדשה:';
+    $('impta').value = text; $('impbox').hidden = false; $('impgo').hidden = true;
+    $('impta').focus(); $('impta').select();
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast('הועתקו ' + tasks.filter((t) => !t.example).length + ' משימות. עכשיו אפשר להדביק באפליקציה החדשה.'), fallback); } catch (e) { fallback(); }
+});
+$('imp').addEventListener('click', () => {
+  $('implbl').textContent = 'הדביקי כאן את המשימות שהועתקו';
+  $('impta').value = ''; $('impgo').hidden = false; $('impbox').hidden = false; $('impta').focus();
+});
+$('impx').addEventListener('click', () => { $('impbox').hidden = true; });
+$('impgo').addEventListener('click', () => {
+  let arr;
+  try { arr = JSON.parse($('impta').value.trim()); if (!Array.isArray(arr)) throw 0; } catch (e) { toast('הטקסט לא נראה כמו משימות שהועתקו. נסי להעתיק שוב.'); return; }
+  const have = new Set(tasks.map((t) => t.id));
+  const add = arr.filter((t) => t && t.title && !t.example && !have.has(t.id));
+  tasks = tasks.filter((t) => !t.example).concat(add);
+  save(); render(); $('impbox').hidden = true; $('impta').value = '';
+  toast('יובאו ' + add.length + ' משימות.');
+});
 
 /* voice */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
