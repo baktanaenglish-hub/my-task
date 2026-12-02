@@ -131,6 +131,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--sat)
 .impbox .row { display: flex; gap: 8px; }
 .impbox button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .impbox button.plain { background: var(--surface); color: var(--ink); font-weight: 400; }
+.upd { margin-top: 6px; background: var(--accent); color: var(--accent-ink); border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.upd button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: var(--accent-ink); color: var(--accent); font-weight: 700; flex: none; }
+.upd button:disabled { opacity: .7; }
 .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
 .empty strong { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 4px; }
 .hint { font-size: .85rem; color: var(--muted); margin-top: 20px; }
@@ -166,6 +169,7 @@ form { display: flex; gap: 8px; align-items: stretch; }
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
+  <div class="upd" id="upd" role="status" hidden dir="rtl"><span id="updTxt"></span><button type="button" id="updBtn">עדכון עכשיו</button></div>
   <header>
     <div>
       <h1>המשימות שלי</h1>
@@ -522,6 +526,31 @@ $('impgo').addEventListener('click', () => {
   toast('יובאו ' + add.length + ' משימות.');
 });
 
+/* in-app update (Android): the release publishes version.json next to the APK */
+const REL = 'https://github.com/baktanaenglish-hub/my-task/releases/download/latest';
+let updLast = 0, updVer = null;
+async function checkUpdate() {
+  if (!NATIVE || !P.AppUpdate || Date.now() - updLast < 600000) return;
+  updLast = Date.now();
+  try {
+    const inst = await P.AppUpdate.getInstalledVersion();
+    const { text } = await P.AppUpdate.fetchText({ url: REL + '/version.json?t=' + Date.now() });
+    const v = JSON.parse(text);
+    if (v && v.versionCode > inst.versionCode) {
+      updVer = v; $('updTxt').textContent = 'יש גרסה חדשה (' + (v.versionName || v.versionCode) + ')'; $('upd').hidden = false;
+    }
+  } catch (e) { updLast = 0; }
+}
+$('updBtn').addEventListener('click', async () => {
+  const b = $('updBtn'); b.disabled = true; b.textContent = 'מורידה...';
+  let h = null;
+  try { h = await P.AppUpdate.addListener('progress', (e) => { b.textContent = 'מורידה ' + e.percent + '%'; }); } catch (e) {}
+  try { await P.AppUpdate.downloadAndInstall({ url: REL + '/MyTasks.apk' }); }
+  catch (e) { toast('העדכון לא הצליח. בדקי חיבור לאינטרנט ונסי שוב.'); }
+  if (h) h.remove();
+  b.disabled = false; b.textContent = 'עדכון עכשיו';
+});
+
 /* voice */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false;
@@ -600,7 +629,8 @@ if (NATIVE) {
     setupNotifications(); scheduleReminders(); handleLaunch();
   })();
   window.addEventListener('launchaction', handleLaunch);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) nativeResume(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { nativeResume(); checkUpdate(); } });
+  checkUpdate();
 }
 </script>
 </body>

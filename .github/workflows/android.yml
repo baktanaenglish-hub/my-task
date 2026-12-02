@@ -36,6 +36,8 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk MyTasks.apk
+      # The installed app reads this to offer an update when it opens.
+      - run: echo '{"versionCode":${{ github.run_number }},"versionName":"1.0.${{ github.run_number }}"}' > version.json
       - uses: actions/upload-artifact@v4
         with:
           name: MyTasks-apk
@@ -46,7 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest MyTasks.apk \
+          gh release create latest MyTasks.apk version.json \
             --target "$GITHUB_SHA" \
             --title "המשימות שלי (גרסה 1.0.${{ github.run_number }})" \
-            --notes "להתקנה: מורידים את MyTasks.apk בטלפון, פותחים אותו ומאשרים התקנה ממקור לא ידוע. גרסה חדשה מותקנת מעל הישנה והמשימות נשמרות."
+            --notes "להתקנה: מורידים את MyTasks.apk בטלפון, פותחים אותו ומאשרים התקנה ממקור לא ידוע. גרסה חדשה מותקנת מעל הישנה והמשימות נשמרות. האפליקציה מציעה עדכון בעצמה כשיוצאת גרסה חדשה."

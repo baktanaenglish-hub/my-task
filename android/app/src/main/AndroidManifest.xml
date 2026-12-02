@@ -63,4 +63,6 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Reminders ring on time even when the phone is idle. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- In-app updates: opens Android's installer for a newer APK (AppUpdatePlugin). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>
