@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>המשימות שלי</title>
+<title>היום שלי</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
 <style>
 /* Layout: one-handed phone app. Header + filter tabs on top, task sections scroll, composer with big mic pinned to the bottom. */
@@ -164,6 +164,76 @@ form { display: flex; gap: 8px; align-items: stretch; }
   background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between;
 }
 .toast button { background: none; border: 1px solid currentColor; border-radius: 8px; min-height: 36px; padding: 0 12px; color: inherit; }
+
+/* Daily goals */
+.daynav { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.daynav .dl { flex: 1; text-align: center; font-weight: 700; }
+.daynav button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 1.2rem; }
+.daynav .tdy { font-size: .9rem; padding: 0 12px; }
+.banner { margin-top: 10px; background: var(--accent); color: var(--accent-ink); border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.banner button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: var(--accent-ink); color: var(--accent); font-weight: 700; flex: none; }
+.prog-bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.prog-bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+.sum { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.sum b { font-size: 1.15rem; }
+.goal { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.goal.ok { border-color: var(--ok); }
+.goal.no { border-color: var(--late); }
+.g-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.g-title { font-weight: 700; overflow-wrap: anywhere; }
+.g-sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.g-st { font-weight: 700; font-size: .85rem; flex: none; }
+.goal.ok .g-st { color: var(--ok); } .goal.no .g-st { color: var(--late); }
+.g-btns { display: flex; gap: 8px; margin-top: 10px; }
+.g-btns button { flex: 1; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-size: 1rem; }
+.g-btns .yes.on { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
+.g-btns .no.on { background: var(--late); border-color: var(--late); color: #fff; }
+.g-num { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.g-num input { flex: 1; min-width: 0; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 0 12px; }
+.g-num span { color: var(--muted); font-size: .85rem; }
+.g-num button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; }
+.wk { display: flex; gap: 4px; margin-top: 8px; }
+.wk .c { flex: 1; text-align: center; font-size: .72rem; color: var(--muted); }
+.wk .c i { display: grid; place-items: center; height: 30px; margin-top: 2px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-style: normal; font-weight: 700; font-size: .9rem; }
+.wk .c.ok i { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
+.wk .c.no i { background: var(--late); border-color: var(--late); color: #fff; }
+.wk .c.off i { opacity: .35; }
+.wk .c.cur { color: var(--ink); font-weight: 700; }
+.done-day { margin-top: 14px; }
+.done-day h3 { margin: 0 0 6px; font-size: .85rem; color: var(--muted); }
+.done-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+.done-item::before { content: "✓"; color: var(--ok); font-weight: 800; }
+.wknav { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.wknav .dl { flex: 1; text-align: center; font-weight: 700; }
+.wknav button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 1.2rem; }
+.form-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.form-card label { font-size: .8rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+.form-card input, .form-card select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 0 12px; }
+.form-card .row { display: flex; gap: 8px; } .form-card .row > div { flex: 1; min-width: 0; }
+.days { display: flex; gap: 4px; }
+.days button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; }
+.days button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn { min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; }
+.btn.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.danger { color: var(--late); }
+.sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sugs button { border-radius: 999px; border: 1px dashed var(--line); background: transparent; min-height: 36px; padding: 0 12px; color: var(--muted); }
+.g-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.g-row button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.dateinp { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; padding: 0 10px; }
+.send.done { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
+.send.done svg { width: 22px; height: 22px; }
+.ci { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab)); }
+.ci-in { max-width: 560px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+.ci-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
+.ci-q { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 10px; }
+.ci-q h2 { font-size: 1.9rem; margin: 0; line-height: 1.25; }
+.ci-q p { color: var(--muted); margin: 0; }
+.ci-btns { display: flex; gap: 12px; }
+.ci-btns button { flex: 1; min-height: 72px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font-size: 1.4rem; font-weight: 800; }
+.ci-btns .yes { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
+.ci-btns .no { background: var(--late); border-color: var(--late); color: #fff; }
+.ci .skip { margin-top: 12px; min-height: 48px; background: none; border: none; color: var(--muted); }
 </style>
 
 </head>
@@ -172,7 +242,7 @@ form { display: flex; gap: 8px; align-items: stretch; }
   <div class="upd" id="upd" role="status" hidden dir="rtl"><span id="updTxt"></span><button type="button" id="updBtn">עדכון עכשיו</button></div>
   <header>
     <div>
-      <h1>המשימות שלי</h1>
+      <h1 id="h1">היום שלי</h1>
       <div class="today" id="today"></div>
     </div>
     <button class="icon-btn" id="bell" type="button" aria-pressed="false" aria-label="הפעלת התראות">
@@ -181,39 +251,42 @@ form { display: flex; gap: 8px; align-items: stretch; }
     </button>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="סינון משימות">
-    <button class="tab" role="tab" data-f="all" aria-selected="true">הכל <span class="n" id="n-all"></span></button>
-    <button class="tab" role="tab" data-f="home" aria-selected="false">בית <span class="n" id="n-home"></span></button>
-    <button class="tab" role="tab" data-f="work" aria-selected="false">עבודה <span class="n" id="n-work"></span></button>
+  <div class="tabs" role="tablist" aria-label="מסכים">
+    <button class="tab" role="tab" data-v="today" aria-selected="true">היום</button>
+    <button class="tab" role="tab" data-v="stats" aria-selected="false">הישגים</button>
+    <button class="tab" role="tab" data-v="goals" aria-selected="false">יעדים</button>
   </div>
 
   <main id="sections"></main>
-  <div class="backup">
-    <button type="button" id="exp">העתקת כל המשימות</button>
-    <button type="button" id="imp">ייבוא משימות</button>
+  <div class="backup" id="backup">
+    <button type="button" id="exp">העתקת הכל</button>
+    <button type="button" id="imp">ייבוא</button>
   </div>
   <div class="impbox" id="impbox" hidden>
-    <label for="impta" id="implbl">הדביקי כאן את המשימות שהועתקו</label>
+    <label for="impta" id="implbl">הדביקי כאן את מה שהועתק</label>
     <textarea id="impta" dir="ltr" spellcheck="false"></textarea>
     <div class="row"><button type="button" id="impgo">ייבוא</button><button type="button" class="plain" id="impx">סגירה</button></div>
   </div>
-  <p class="hint" id="hint">משימות הדוגמה מסומנות ב"דוגמה". אפשר למחוק אותן.</p>
 </div>
 
-<div class="composer">
+<div class="composer" id="composer">
   <div class="composer-in" dir="rtl" lang="he">
     <form id="form" autocomplete="off">
       <button class="mic" id="mic" type="button" aria-label="הקלטה קולית">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
-      <input id="txt" type="text" enterkeyhint="send" placeholder="מה צריך לזכור?" aria-label="משימה חדשה">
+      <input id="txt" type="text" enterkeyhint="send" placeholder="להוסיף משימה ליום הזה" aria-label="משימה חדשה">
+      <button class="send done" id="didBtn" type="button" aria-label="עשיתי, לסמן כבוצע">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>
+      </button>
       <button class="send" type="submit" aria-label="הוספה">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </form>
-    <div class="eg" id="eg">תתי־משימות: לקוחה כהן: לשלוח הצעה, להתקשר, לתאם פגישה</div>
+    <div class="eg" id="eg">ירוק = כבר עשיתי (למשל "10 דקות אנגלית"). פלוס = משימה. אפשר לכתוב "מחר" או "ביום שני".</div>
   </div>
 </div>
+<div class="ci" id="ci" hidden dir="rtl"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden dir="rtl"><span id="toastMsg"></span><button type="button" id="toastBtn">אישור</button></div>
 
 <script>
@@ -303,28 +376,45 @@ function parseTask(raw, now) {
 }
 /* PARSER-END */
 
-const KEY = 'my-tasks-v1';
+const KEY = 'my-tasks-v1', GKEY = 'my-goals-v1';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const P = (window.Capacitor && window.Capacitor.Plugins) || {};
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CAT = { home: 'בית', work: 'עבודה' };
 const DOW = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-let filter = 'all', openId = null, tasks = load();
+const p2 = (n) => String(n).padStart(2, '0');
+const dk = (d) => { d = new Date(d); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const fromDK = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 
+let view = 'today', viewDay = dk(new Date()), weekOff = 0, gdraft = null, openId = null;
+let tasks = load();
+let G = loadGoals();
+
+/* ---------- storage ---------- */
 function load() {
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) return v; } catch (e) {}
-  const now = new Date(), t = (d, h) => { const x = addDays(startOfDay(now), d); x.setHours(h, 0, 0, 0); return x.getTime(); };
-  return [
-    { id: 1, title: 'להתקשר לרופא ולקבוע תור', cat: 'home', due: t(1, 9), hasTime: true, done: false, example: true },
-    { id: 2, title: 'לשלוח דוח שבועי למנהל', cat: 'work', due: t(0, 17), hasTime: true, done: false, example: true },
-    { id: 3, title: 'קניות לשבת', cat: 'home', due: null, hasTime: false, done: false, example: true }
-  ];
+  return [];
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {}
   if (NATIVE) nativeSync();
 }
+function loadGoals() {
+  try { const v = JSON.parse(localStorage.getItem(GKEY)); if (v && Array.isArray(v.goals)) { v.log = v.log || {}; v.set = v.set || { on: true, time: '08:00' }; return v; } } catch (e) {}
+  const c = dk(new Date());
+  return { log: {}, set: { on: true, time: '08:00' }, goals: [
+    { id: 1, title: 'קלוריות', type: 'number', dir: 'max', target: 1800, unit: 'קלוריות', kind: 'daily', days: [], created: c, example: true },
+    { id: 2, title: 'חלבון', type: 'number', dir: 'min', target: 100, unit: 'גרם', kind: 'daily', days: [], created: c, example: true },
+    { id: 3, title: 'אימון', type: 'check', kind: 'week', perWeek: 3, days: [], created: c, example: true },
+    { id: 4, title: 'לימוד אנגלית באפליקציה', type: 'number', dir: 'min', target: 10, unit: 'דקות', kind: 'daily', days: [], created: c, example: true }
+  ] };
+}
+function saveGoals() {
+  try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {}
+  if (NATIVE) scheduleReminders();
+}
+
 /* Android app: keep the widgets and the reminders in step with the list */
 let syncTimer;
 function nativeSync() {
@@ -337,10 +427,15 @@ async function scheduleReminders() {
     const pend = await LN.getPending();
     if (pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
     const now = Date.now();
-    const list = tasks.filter((t) => !t.done && t.due && t.due > now).slice(0, 60).map((t) => ({
-      id: t.id % 2147483647, title: 'תזכורת', body: t.title, channelId: 'reminders',
+    const list = tasks.filter((t) => !t.done && t.due && t.hasTime && t.due > now).slice(0, 60).map((t) => ({
+      id: t.id % 2147483000, title: 'תזכורת', body: t.title, channelId: 'reminders',
       schedule: { at: new Date(t.due), allowWhileIdle: true }
     }));
+    if (G.set.on && /^\d{1,2}:\d{2}$/.test(G.set.time)) {
+      const [h, m] = G.set.time.split(':').map(Number);
+      list.push({ id: 2147483100, title: 'בוקר טוב', body: 'בואי נעבור על היעדים של היום', channelId: 'reminders',
+        schedule: { on: { hour: h, minute: m }, allowWhileIdle: true } });
+    }
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) {}
 }
@@ -357,8 +452,8 @@ async function handleLaunch() {
   if (!NATIVE) return;
   try {
     const r = await P.TasksBridge.launchAction();
-    if (r.action === 'voice') $('mic').click();
-    else if (r.action === 'add') $('txt').focus();
+    if (r.action === 'voice') { setView('today'); $('mic').click(); }
+    else if (r.action === 'add') { setView('today'); $('txt').focus(); }
   } catch (e) {}
 }
 async function nativeResume() {
@@ -369,99 +464,283 @@ async function nativeResume() {
   handleLaunch();
 }
 
+/* ---------- goals logic ---------- */
+function dayLabel(k) {
+  const d = fromDK(k), diff = Math.round((d - startOfDay(new Date())) / 864e5);
+  const name = diff === 0 ? 'היום' : diff === 1 ? 'מחר' : diff === -1 ? 'אתמול' : diff === 2 ? 'מחרתיים' : 'יום ' + DOW[d.getDay()];
+  return name + ' · ' + d.getDate() + '.' + (d.getMonth() + 1);
+}
+function weekKeys(k) {
+  const d = fromDK(k), s = addDays(d, -d.getDay());
+  return [0, 1, 2, 3, 4, 5, 6].map((i) => dk(addDays(s, i)));
+}
+function scheduled(g, k) {
+  if (g.paused || k < g.created) return false;
+  if (g.kind === 'days') return (g.days || []).includes(fromDK(k).getDay());
+  return true;
+}
+function entry(g, k) { return (G.log[k] || {})[g.id]; }
+function status(g, k) {
+  if (!scheduled(g, k)) return 'off';
+  const e = entry(g, k);
+  return !e ? 'pending' : e.ok ? 'ok' : 'no';
+}
+function weekCount(g, k) { return weekKeys(k).filter((x) => { const e = entry(g, x); return e && e.ok; }).length; }
+function setAnswer(g, k, ok, n) {
+  (G.log[k] = G.log[k] || {})[g.id] = n == null ? { ok } : { ok, n };
+  saveGoals();
+}
+function clearAnswer(g, k) { if (G.log[k]) delete G.log[k][g.id]; saveGoals(); }
+function targetText(g) {
+  if (g.type !== 'number') return '';
+  return (g.dir === 'max' ? 'עד ' : 'לפחות ') + g.target + (g.unit ? ' ' + g.unit : '');
+}
+function freqText(g, k) {
+  if (g.kind === 'week') return g.perWeek + ' פעמים בשבוע · ' + weekCount(g, k) + '/' + g.perWeek + ' השבוע';
+  if (g.kind === 'days') return 'בימים ' + (g.days || []).slice().sort().map((d) => DOW[d]).join(' ');
+  return 'כל יום';
+}
+function streak(g) {
+  if (g.kind === 'week') return 0;
+  let n = 0, d = startOfDay(new Date());
+  for (let i = 0; i < 90; i++, d = addDays(d, -1)) {
+    const s = status(g, dk(d));
+    if (s === 'off') continue;
+    if (s === 'pending') { if (i === 0) continue; break; }
+    if (s === 'ok') n++; else break;
+  }
+  return n;
+}
+function goalsFor(k) { return G.goals.filter((g) => scheduled(g, k)); }
+
+/* ---------- tasks logic ---------- */
 function whenLabel(t) {
   if (!t.due) return '';
-  const d = new Date(t.due), today = startOfDay(new Date()), diff = Math.round((startOfDay(d) - today) / 864e5);
-  const hhmm = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
-  let dl = diff === 0 ? 'היום' : diff === 1 ? 'מחר' : diff === -1 ? 'אתמול' : 'יום ' + DOW[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1);
-  return t.hasTime ? dl + ' · ' + hhmm : dl;
+  const d = new Date(t.due);
+  return t.hasTime ? p2(d.getHours()) + ':' + p2(d.getMinutes()) : '';
 }
-function bucket(t, now) {
-  if (t.done) return 'done';
-  if (!t.due) return 'none';
-  const dd = startOfDay(new Date(t.due)), today = startOfDay(now);
-  if (t.hasTime ? t.due < now.getTime() : dd < today) return 'late';
-  if (+dd === +today) return 'today';
-  if (+dd === +addDays(today, 1)) return 'tomorrow';
-  return 'later';
-}
-const SECTIONS = [['late', 'באיחור'], ['today', 'היום'], ['tomorrow', 'מחר'], ['later', 'בקרוב'], ['none', 'בלי תאריך'], ['done', 'הושלמו']];
-
 function calLink(t) {
-  const p = (n) => String(n).padStart(2, '0');
-  const f = (d) => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  const f = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
   const d = new Date(t.due);
   let dates;
-  if (t.hasTime) { const e = new Date(t.due + 1800000); dates = f(d) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00/' + f(e) + 'T' + p(e.getHours()) + p(e.getMinutes()) + '00'; }
+  if (t.hasTime) { const e = new Date(t.due + 1800000); dates = f(d) + 'T' + p2(d.getHours()) + p2(d.getMinutes()) + '00/' + f(e) + 'T' + p2(e.getHours()) + p2(e.getMinutes()) + '00'; }
   else dates = f(d) + '/' + f(addDays(d, 1));
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t.title) + '&dates=' + dates;
 }
+function doneKey(t) { return dk(t.doneAt || t.due || Date.now()); }
 
+/* ---------- render ---------- */
+function setView(v) { view = v; render(); window.scrollTo(0, 0); }
 function render() {
-  const now = new Date();
+  const now = new Date(), todayK = dk(now);
   $('today').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
-  const open = tasks.filter((t) => !t.done);
-  $('n-all').textContent = open.length;
-  $('n-home').textContent = open.filter((t) => t.cat === 'home').length;
-  $('n-work').textContent = open.filter((t) => t.cat === 'work').length;
-  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.f === filter));
-
-  const shown = tasks.filter((t) => filter === 'all' || t.cat === filter);
-  const groups = {};
-  shown.forEach((t) => (groups[bucket(t, now)] = groups[bucket(t, now)] || []).push(t));
-  let html = '';
-  SECTIONS.forEach(([k, label]) => {
-    let list = groups[k]; if (!list) return;
-    list = list.slice().sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
-    if (k === 'done') list = list.slice(-8).reverse();
-    html += '<section class="section ' + k + '"><h2>' + label + ' · ' + list.length + '</h2><div class="list">' + list.map((t) => row(t, k)).join('') + '</div></section>';
-  });
-  if (!html) html = '<div class="empty"><strong>אין משימות כאן</strong>הקלידי או הקליטי משהו בשורה שלמטה.</div>';
-  $('sections').innerHTML = html;
-  $('hint').hidden = !tasks.some((t) => t.example);
+  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === view));
+  $('composer').hidden = view !== 'today';
+  $('backup').hidden = view !== 'goals';
+  if (view !== 'goals') $('impbox').hidden = true;
+  $('sections').innerHTML = view === 'today' ? renderToday(todayK) : view === 'stats' ? renderStats(todayK) : renderGoals();
 }
+
+function renderToday(todayK) {
+  const gs = goalsFor(viewDay), answered = gs.filter((g) => status(g, viewDay) !== 'pending').length;
+  const isToday = viewDay === todayK;
+  let h = '<div class="daynav"><button data-act="day" data-n="-1" aria-label="היום הקודם">›</button>' +
+    '<div class="dl">' + esc(dayLabel(viewDay)) + '</div>' +
+    (isToday ? '' : '<button class="tdy" data-act="gotoday">להיום</button>') +
+    '<button data-act="day" data-n="1" aria-label="היום הבא">‹</button></div>';
+  if (gs.length) {
+    const pend = gs.length - answered;
+    h += '<div class="sum"><b>' + answered + '/' + gs.length + '</b> יעדים נענו' +
+      ' · עמדת ב־<b>' + gs.filter((g) => status(g, viewDay) === 'ok').length + '</b>' +
+      '<div class="prog-bar"><i style="width:' + Math.round(answered / gs.length * 100) + '%"></i></div></div>';
+    if (pend && viewDay <= todayK) h += '<div class="banner"><span>' + (isToday ? 'בוקר טוב! ' : '') + pend + ' יעדים מחכים לתשובה</span><button data-act="checkin">בואי נעבור</button></div>';
+  }
+  h += '<section class="section"><h2>יעדים · ' + gs.length + '</h2><div class="list">' +
+    (gs.length ? gs.map((g) => goalCard(g, viewDay)).join('') : '<div class="empty" style="padding:20px 12px">אין יעדים ליום הזה. אפשר להוסיף בלשונית "יעדים".</div>') + '</div></section>';
+
+  const day = tasks.filter((t) => t.due && dk(t.due) === viewDay).sort((a, b) => (a.done - b.done) || (a.due - b.due));
+  let late = [], none = [];
+  if (isToday) {
+    late = tasks.filter((t) => !t.done && t.due && dk(t.due) < todayK).sort((a, b) => a.due - b.due);
+    none = tasks.filter((t) => !t.done && !t.due);
+  }
+  const sec = (cls, label, list) => list.length ? '<section class="section ' + cls + '"><h2>' + label + ' · ' + list.length + '</h2><div class="list">' + list.map((t) => row(t, cls)).join('') + '</div></section>' : '';
+  h += sec('late', 'נשארו מימים קודמים', late);
+  h += '<section class="section"><h2>משימות ליום הזה · ' + day.length + '</h2><div class="list">' +
+    (day.length ? day.map((t) => row(t, 'day')).join('') : '<div class="empty" style="padding:20px 12px">אין משימות ליום הזה. הוסיפי בשורה שלמטה.</div>') + '</div></section>';
+  h += sec('none', 'בלי תאריך', none);
+  return h;
+}
+
+function goalCard(g, k) {
+  const s = status(g, k), e = entry(g, k);
+  const sub = [targetText(g), freqText(g, k)].filter(Boolean).join(' · ');
+  const st = s === 'ok' ? 'עמדת ✓' + (e && e.n != null ? ' (' + e.n + ')' : '') : s === 'no' ? 'לא הפעם' + (e && e.n != null ? ' (' + e.n + ')' : '') : '';
+  return '<article class="goal ' + s + '"><div class="g-top"><div><div class="g-title">' + esc(g.title) + (g.example ? ' <span class="chip ex">דוגמה</span>' : '') + '</div><div class="g-sub">' + esc(sub) + '</div></div><div class="g-st">' + st + '</div></div>' +
+    (g.type === 'number' ? '<div class="g-num"><input type="number" inputmode="decimal" step="any" id="gn-' + g.id + '" placeholder="' + (g.unit ? esc(g.unit) : 'כמה?') + '" value="' + (e && e.n != null ? e.n : '') + '" aria-label="' + esc(g.title) + ' - כמה"><button data-act="gnum" data-gid="' + g.id + '">שמירה</button></div>' : '') +
+    '<div class="g-btns"><button class="yes' + (s === 'ok' ? ' on' : '') + '" data-act="gyes" data-gid="' + g.id + '">' + (g.type === 'number' ? 'עמדתי' : 'כן, עשיתי') + '</button><button class="no' + (s === 'no' ? ' on' : '') + '" data-act="gno" data-gid="' + g.id + '">' + (g.type === 'number' ? 'לא עמדתי' : 'לא') + '</button></div></article>';
+}
+
 function row(t, k) {
-  const isOpen = openId === t.id;
-  const when = whenLabel(t);
-  const subs = t.subs || [];
+  const isOpen = openId === t.id, when = whenLabel(t), subs = t.subs || [];
   return '<article class="task' + (t.done ? ' done' : '') + '">' +
     '<div class="task-main">' +
-    '<button class="check" data-act="done" data-id="' + t.id + '" aria-label="' + (t.done ? 'החזרת המשימה' : 'סימון כבוצע') + '"><span><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>' +
+    '<button class="check" data-act="done" data-id="' + t.id + '" aria-label="' + (t.done ? 'החזרת המשימה' : 'סימון כבוצע') + '"><span>' + CHECK + '</span></button>' +
     '<button class="body" data-act="open" data-id="' + t.id + '" aria-expanded="' + isOpen + '"><div class="title">' + esc(t.title) + '</div>' + (t.note && !isOpen ? '<div class="snip">' + esc(t.note) + '</div>' : '') +
-    '<div class="meta">' + (when ? '<span class="when' + (k === 'late' ? ' late' : '') + '">' + when + '</span>' : '') +
-    '<span class="chip ' + t.cat + '">' + CAT[t.cat] + '</span>' + (subs.length ? '<span class="prog">' + subs.filter((s) => s.done).length + '/' + subs.length + ' תתי־משימות</span>' : '') + (t.example ? '<span class="chip ex">דוגמה</span>' : '') + '</div></button>' +
+    '<div class="meta">' + (k === 'late' ? '<span class="when late">' + esc(dayLabel(dk(t.due))) + '</span>' : '') + (when ? '<span class="when">' + when + '</span>' : '') +
+    (subs.length ? '<span class="prog">' + subs.filter((s) => s.done).length + '/' + subs.length + ' תתי־משימות</span>' : '') + '</div></button>' +
     '</div>' +
-    (isOpen ? '<div class="notes"><label for="note-' + t.id + '">הערות</label><textarea class="notetxt" id="note-' + t.id + '" data-id="' + t.id + '" placeholder="טלפון, כתובת, פרטים לזכור...">' + esc(t.note || '') + '</textarea></div>' : '') +
+    (isOpen ? '<div class="notes"><label for="note-' + t.id + '">הערות</label><textarea class="notetxt" id="note-' + t.id + '" data-id="' + t.id + '" placeholder="פרטים לזכור...">' + esc(t.note || '') + '</textarea></div>' : '') +
     (isOpen ? '<div class="subs">' + subs.map((s) =>
-      '<div class="sub' + (s.done ? ' done' : '') + '"><button class="scheck" data-act="stoggle" data-id="' + t.id + '" data-sid="' + s.id + '" aria-label="סימון תת־משימה"><span><svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button><span class="stxt">' + esc(s.text) + '</span><button class="sdel" data-act="sdel" data-id="' + t.id + '" data-sid="' + s.id + '" aria-label="מחיקת תת־משימה">×</button></div>').join('') +
+      '<div class="sub' + (s.done ? ' done' : '') + '"><button class="scheck" data-act="stoggle" data-id="' + t.id + '" data-sid="' + s.id + '" aria-label="סימון תת־משימה"><span>' + CHECK + '</span></button><span class="stxt">' + esc(s.text) + '</span><button class="sdel" data-act="sdel" data-id="' + t.id + '" data-sid="' + s.id + '" aria-label="מחיקת תת־משימה">×</button></div>').join('') +
       '<form class="subform" data-id="' + t.id + '" autocomplete="off"><input class="subtxt" id="sub-' + t.id + '" type="text" enterkeyhint="send" placeholder="הוספת תת־משימה" aria-label="תת־משימה חדשה"><button type="submit" aria-label="הוספת תת־משימה">+</button></form></div>' : '') +
     (isOpen ? '<div class="actions">' +
-      '<button data-act="cat" data-id="' + t.id + '">העברה ל' + (t.cat === 'home' ? 'עבודה' : 'בית') + '</button>' +
       '<button data-act="snooze" data-id="' + t.id + '">דחייה למחר</button>' +
+      '<input type="date" class="dateinp" data-id="' + t.id + '" value="' + (t.due ? dk(t.due) : '') + '" aria-label="העברה לתאריך אחר">' +
       (t.due ? '<a href="' + calLink(t) + '" target="_blank" rel="noopener">הוספה ליומן</a>' : '') +
       '<button class="danger" data-act="del" data-id="' + t.id + '">מחיקה</button></div>' : '') +
     '</article>';
 }
 
+function renderStats(todayK) {
+  const wk = weekKeys(dk(addDays(startOfDay(new Date()), weekOff * 7)));
+  const a = fromDK(wk[0]), b = fromDK(wk[6]);
+  const MON = ['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
+  const lbl = weekOff === 0 ? 'השבוע' : weekOff === -1 ? 'שבוע שעבר' : 'שבוע';
+  let h = '<div class="wknav"><button data-act="wk" data-n="-1" aria-label="שבוע קודם">›</button><div class="dl">' + lbl + ' · ' + a.getDate() + '–' + b.getDate() + ' ' + MON[b.getMonth()] + '</div>' +
+    '<button data-act="wk" data-n="1" aria-label="שבוע הבא"' + (weekOff >= 0 ? ' disabled style="opacity:.4"' : '') + '>‹</button></div>';
+  let have = 0, need = 0, rows = '';
+  G.goals.forEach((g) => {
+    const days = wk.filter((k) => scheduled(g, k));
+    if (!days.length) return;
+    let hv, nd;
+    if (g.kind === 'week') { hv = Math.min(weekCount(g, wk[0]), g.perWeek); nd = g.perWeek; }
+    else { const due = days.filter((k) => k <= todayK); hv = due.filter((k) => status(g, k) === 'ok').length; nd = due.length; }
+    have += hv; need += nd;
+    const st = streak(g);
+    rows += '<article class="goal"><div class="g-top"><div><div class="g-title">' + esc(g.title) + '</div><div class="g-sub">' + esc([targetText(g), freqText(g, wk[0])].filter(Boolean).join(' · ')) + (st >= 2 ? ' · רצף ' + st + ' ימים' : '') + '</div></div><div class="g-st" style="color:var(--ink)">' + hv + '/' + nd + '</div></div>' +
+      '<div class="wk">' + wk.map((k) => { const s = status(g, k); const e = entry(g, k); return '<div class="c ' + s + (k === todayK ? ' cur' : '') + '">' + DOW[fromDK(k).getDay()] + '<i>' + (s === 'ok' ? '✓' : s === 'no' ? '✗' : s === 'pending' && k <= todayK ? '·' : '') + '</i></div>'; }).join('') + '</div></article>';
+  });
+  h += '<div class="sum">' + (need ? 'עמדת ב־<b>' + have + '</b> מתוך <b>' + need + '</b> (' + Math.round(have / need * 100) + '%)<div class="prog-bar"><i style="width:' + Math.round(have / need * 100) + '%"></i></div>' : 'עוד אין יעדים לשבוע הזה.') + '</div>';
+  h += '<section class="section"><h2>יעדים</h2><div class="list">' + (rows || '<div class="empty" style="padding:20px 12px">אין יעדים בשבוע הזה.</div>') + '</div></section>';
+
+  const done = tasks.filter((t) => t.done && wk.includes(doneKey(t)));
+  const byDay = {};
+  done.forEach((t) => (byDay[doneKey(t)] = byDay[doneKey(t)] || []).push(t));
+  h += '<section class="section"><h2>מה עשיתי · ' + done.length + '</h2>';
+  const ks = Object.keys(byDay).sort().reverse();
+  h += ks.length ? ks.map((k) => '<div class="done-day"><h3>' + esc(dayLabel(k)) + '</h3>' + byDay[k].map((t) => '<div class="done-item">' + esc(t.title) + '</div>').join('') + '</div>').join('') : '<div class="empty" style="padding:20px 12px">עוד לא סומן כלום בשבוע הזה.</div>';
+  return h + '</section>';
+}
+
+const PRESETS = [
+  ['קלוריות', { title: 'קלוריות', type: 'number', dir: 'max', target: 1800, unit: 'קלוריות', kind: 'daily' }],
+  ['חלבון', { title: 'חלבון', type: 'number', dir: 'min', target: 100, unit: 'גרם', kind: 'daily' }],
+  ['אימון 3 בשבוע', { title: 'אימון', type: 'check', kind: 'week', perWeek: 3 }],
+  ['מים', { title: 'מים', type: 'number', dir: 'min', target: 8, unit: 'כוסות', kind: 'daily' }],
+  ['אנגלית 10 דקות', { title: 'לימוד אנגלית באפליקציה', type: 'number', dir: 'min', target: 10, unit: 'דקות', kind: 'daily' }],
+  ['צעדים', { title: 'צעדים', type: 'number', dir: 'min', target: 8000, unit: 'צעדים', kind: 'daily' }]
+];
+function renderGoals() {
+  let h = '<div class="form-card" style="margin-top:6px"><div class="row" style="align-items:center;justify-content:space-between"><div><b>תזכורת בוקר</b><div class="g-sub">התראה יומית שמזמינה לעבור על היעדים (באפליקציה)</div></div>' +
+    '<input type="checkbox" id="setOn" style="width:28px;min-height:28px;flex:none"' + (G.set.on ? ' checked' : '') + ' aria-label="תזכורת בוקר"></div>' +
+    '<div><label for="setTime">שעה</label><input type="time" id="setTime" value="' + esc(G.set.time) + '"></div></div>';
+  h += '<section class="section"><h2>היעדים שלי · ' + G.goals.length + '</h2><div class="list">' + G.goals.map((g) =>
+    '<div class="g-row"><div><div class="g-title">' + esc(g.title) + (g.example ? ' <span class="chip ex">דוגמה</span>' : '') + (g.paused ? ' <span class="chip ex">מושהה</span>' : '') + '</div><div class="g-sub">' + esc([targetText(g), freqText(g, dk(new Date()))].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<button data-act="gedit" data-gid="' + g.id + '">עריכה</button></div>').join('') + '</div></section>';
+  if (G.goals.some((g) => g.example)) h += '<p class="hint">היעדים המסומנים "דוגמה" הם רק להמחשה. אפשר לערוך את המספרים או למחוק.</p>';
+  if (!gdraft) {
+    h += '<button class="btn pri" style="width:100%;margin-top:14px" data-act="gnew">+ יעד חדש</button><div class="sugs">' +
+      PRESETS.map((p, i) => '<button data-act="gpreset" data-i="' + i + '">' + esc(p[0]) + '</button>').join('') + '</div>';
+  } else {
+    const d = gdraft;
+    h += '<div class="form-card"><b>' + (d.id ? 'עריכת יעד' : 'יעד חדש') + '</b>' +
+      '<div><label for="gf-title">שם היעד</label><input id="gf-title" data-gf="title" value="' + esc(d.title || '') + '" placeholder="למשל: חלבון, אימון, קיפול כביסה"></div>' +
+      '<div><label for="gf-type">איך עונים?</label><select id="gf-type" data-gf="type"><option value="check"' + (d.type !== 'number' ? ' selected' : '') + '>כן / לא</option><option value="number"' + (d.type === 'number' ? ' selected' : '') + '>מספר (קלוריות, גרם, דקות...)</option></select></div>' +
+      (d.type === 'number' ? '<div class="row"><div><label for="gf-dir">היעד</label><select id="gf-dir" data-gf="dir"><option value="min"' + (d.dir !== 'max' ? ' selected' : '') + '>לפחות</option><option value="max"' + (d.dir === 'max' ? ' selected' : '') + '>לכל היותר</option></select></div>' +
+        '<div><label for="gf-target">מספר</label><input id="gf-target" data-gf="target" type="number" inputmode="decimal" value="' + (d.target == null ? '' : d.target) + '"></div>' +
+        '<div><label for="gf-unit">יחידה</label><input id="gf-unit" data-gf="unit" value="' + esc(d.unit || '') + '" placeholder="גרם"></div></div>' : '') +
+      '<div><label for="gf-kind">באיזו תדירות?</label><select id="gf-kind" data-gf="kind"><option value="daily"' + (d.kind === 'daily' ? ' selected' : '') + '>כל יום</option><option value="days"' + (d.kind === 'days' ? ' selected' : '') + '>ימים מסוימים</option><option value="week"' + (d.kind === 'week' ? ' selected' : '') + '>כמה פעמים בשבוע</option></select></div>' +
+      (d.kind === 'days' ? '<div class="days">' + DOW.map((n, i) => '<button type="button" data-act="gday" data-d="' + i + '" class="' + ((d.days || []).includes(i) ? 'on' : '') + '" aria-pressed="' + (d.days || []).includes(i) + '">' + n + '</button>').join('') + '</div>' : '') +
+      (d.kind === 'week' ? '<div><label for="gf-pw">כמה פעמים בשבוע?</label><input id="gf-pw" data-gf="perWeek" type="number" inputmode="numeric" min="1" max="7" value="' + (d.perWeek || 3) + '"></div>' : '') +
+      '<div class="row"><button class="btn pri" style="flex:1" data-act="gsave">שמירה</button><button class="btn" data-act="gcancel">ביטול</button>' + (d.id ? '<button class="btn danger" data-act="gdel">מחיקה</button>' : '') + '</div></div>';
+  }
+  return h;
+}
+
+/* ---------- events ---------- */
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) setView(b.dataset.v); });
+
 $('sections').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, gid = +b.dataset.gid, g = G.goals.find((x) => x.id === gid);
+  if (a === 'day') { viewDay = dk(addDays(fromDK(viewDay), +b.dataset.n)); return render(); }
+  if (a === 'gotoday') { viewDay = dk(new Date()); return render(); }
+  if (a === 'wk') { weekOff = Math.min(0, weekOff + +b.dataset.n); return render(); }
+  if (a === 'checkin') return startCheckin();
+  if (a === 'gyes' || a === 'gno') {
+    if (!g) return;
+    const want = a === 'gyes', e0 = entry(g, viewDay);
+    if (e0 && e0.ok === want && e0.n == null) clearAnswer(g, viewDay); else { const inp = $('gn-' + g.id); setAnswer(g, viewDay, want, inp && inp.value !== '' && e0 && e0.ok === want ? +inp.value : null); }
+    return render();
+  }
+  if (a === 'gnum') {
+    const inp = $('gn-' + gid); if (!g || !inp || inp.value === '') return toast('כתבי מספר קודם.');
+    const n = parseFloat(inp.value); if (isNaN(n)) return;
+    setAnswer(g, viewDay, g.dir === 'max' ? n <= g.target : n >= g.target, n);
+    return render();
+  }
+  if (a === 'gnew') { gdraft = { title: '', type: 'check', kind: 'daily', days: [], perWeek: 3 }; return render(); }
+  if (a === 'gpreset') { gdraft = Object.assign({ days: [], perWeek: 3 }, PRESETS[+b.dataset.i][1]); return render(); }
+  if (a === 'gedit') { if (g) { gdraft = JSON.parse(JSON.stringify(g)); render(); } return; }
+  if (a === 'gcancel') { gdraft = null; return render(); }
+  if (a === 'gday') { const d = +b.dataset.d, s = gdraft.days || (gdraft.days = []); const i = s.indexOf(d); if (i < 0) s.push(d); else s.splice(i, 1); return render(); }
+  if (a === 'gdel') {
+    if (!gdraft.id) return;
+    G.goals = G.goals.filter((x) => x.id !== gdraft.id); gdraft = null; saveGoals(); toast('היעד נמחק. התשובות הישנות נשארו ביומן.'); return render();
+  }
+  if (a === 'gsave') {
+    const d = gdraft; d.title = (d.title || '').trim();
+    if (!d.title) return toast('כתבי שם ליעד.');
+    if (d.type === 'number' && !(parseFloat(d.target) > 0)) return toast('כתבי מספר ליעד.');
+    if (d.kind === 'days' && !(d.days || []).length) return toast('בחרי לפחות יום אחד.');
+    if (d.kind === 'week') d.perWeek = Math.max(1, Math.min(7, parseInt(d.perWeek, 10) || 3));
+    if (d.type === 'number') { d.target = parseFloat(d.target); d.dir = d.dir || 'min'; } else { delete d.target; delete d.dir; delete d.unit; }
+    if (d.id) { const i = G.goals.findIndex((x) => x.id === d.id); if (i >= 0) { d.example = false; G.goals[i] = d; } }
+    else { d.id = Date.now(); d.created = dk(new Date()); G.goals.push(d); }
+    gdraft = null; saveGoals(); toast('נשמר.'); return render();
+  }
+
   const t = tasks.find((x) => x.id === +b.dataset.id); if (!t) return;
-  const a = b.dataset.act;
   if (a === 'stoggle') { const s = (t.subs || []).find((x) => x.id === +b.dataset.sid); if (s) s.done = !s.done; }
   else if (a === 'sdel') { t.subs = (t.subs || []).filter((x) => x.id !== +b.dataset.sid); }
-  else if (a === 'done') { t.done = !t.done; }
+  else if (a === 'done') { t.done = !t.done; t.doneAt = t.done ? Date.now() : null; }
   else if (a === 'open') { openId = openId === t.id ? null : t.id; }
-  else if (a === 'cat') { t.cat = t.cat === 'home' ? 'work' : 'home'; }
   else if (a === 'snooze') {
     const base = t.due ? new Date(Math.max(t.due, Date.now())) : new Date();
     const n = addDays(base, 1); if (!t.due) n.setHours(9, 0, 0, 0);
     t.due = n.getTime(); t.notified = false;
-    toast('נדחה ל' + whenLabel(t));
+    toast('נדחה ל' + dayLabel(dk(t.due)));
   }
   else if (a === 'del') { tasks = tasks.filter((x) => x !== t); openId = null; }
   save(); render();
 });
+$('sections').addEventListener('change', (e) => {
+  const di = e.target.closest('.dateinp');
+  if (di) {
+    const t = tasks.find((x) => x.id === +di.dataset.id); if (!t || !di.value) return;
+    const d = fromDK(di.value), old = t.due ? new Date(t.due) : null;
+    d.setHours(old ? old.getHours() : 9, old ? old.getMinutes() : 0, 0, 0);
+    t.due = d.getTime(); t.notified = false; if (!old) t.hasTime = false;
+    save(); toast('הועבר ל' + dayLabel(di.value)); return render();
+  }
+  if (e.target.id === 'setOn') { G.set.on = e.target.checked; saveGoals(); return; }
+  if (e.target.id === 'setTime') { if (e.target.value) { G.set.time = e.target.value; saveGoals(); } return; }
+  const f = e.target.dataset && e.target.dataset.gf;
+  if (f && gdraft) { gdraft[f] = e.target.value; if (f === 'type' || f === 'kind') render(); }
+});
 $('sections').addEventListener('input', (e) => {
+  const f = e.target.dataset && e.target.dataset.gf; if (f && gdraft) { gdraft[f] = e.target.value; return; }
   const n = e.target.closest('.notetxt'); if (!n) return;
   const t = tasks.find((x) => x.id === +n.dataset.id); if (!t) return;
   t.note = n.value; save();
@@ -475,9 +754,34 @@ $('sections').addEventListener('submit', (e) => {
   save(); render();
   const again = document.getElementById('sub-' + t.id); if (again) again.focus();
 });
-document.querySelector('.tabs').addEventListener('click', (e) => {
-  const b = e.target.closest('.tab'); if (!b) return; filter = b.dataset.f; render();
-});
+
+/* ---------- morning check-in: one question at a time ---------- */
+let ci = null;
+function startCheckin() {
+  const q = goalsFor(viewDay).filter((g) => status(g, viewDay) === 'pending').map((g) => g.id);
+  if (!q.length) return toast('כבר ענית על הכל.');
+  ci = { q, i: 0, ok: 0, k: viewDay }; renderCi(); $('ci').hidden = false;
+}
+function renderCi() {
+  const box = $('ci');
+  if (ci.i >= ci.q.length) {
+    const gs = goalsFor(ci.k), ok = gs.filter((g) => status(g, ci.k) === 'ok').length;
+    box.innerHTML = '<div class="ci-in"><div class="ci-q"><h2>סיימנו</h2><p>עמדת ב־' + ok + ' מתוך ' + gs.length + ' יעדים.</p></div><button class="btn pri" id="ciX" style="width:100%">לסגור</button></div>';
+    $('ciX').onclick = closeCi; return;
+  }
+  const g = G.goals.find((x) => x.id === ci.q[ci.i]);
+  box.innerHTML = '<div class="ci-in"><div class="ci-top"><span>' + (ci.i + 1) + ' מתוך ' + ci.q.length + '</span><button class="btn" id="ciX">סגירה</button></div>' +
+    '<div class="ci-q"><h2>' + esc(g.title) + '</h2><p>' + esc([targetText(g), freqText(g, ci.k)].filter(Boolean).join(' · ')) + '</p>' +
+    (g.type === 'number' ? '<div class="g-num" style="justify-content:center"><input type="number" inputmode="decimal" step="any" id="ciN" placeholder="' + (g.unit ? esc(g.unit) : 'כמה?') + '" style="max-width:200px;text-align:center" aria-label="כמה"></div><p>אפשר לכתוב מספר, או פשוט ללחוץ כן / לא.</p>' : '') +
+    '</div><div class="ci-btns"><button class="yes" id="ciY">כן</button><button class="no" id="ciN2">לא</button></div><button class="skip" id="ciS">דלגי</button></div>';
+  $('ciX').onclick = closeCi;
+  const ans = (ok) => { const inp = $('ciN'); const n = inp && inp.value !== '' && !isNaN(parseFloat(inp.value)) ? parseFloat(inp.value) : null; if (n != null) ok = g.dir === 'max' ? n <= g.target : n >= g.target; setAnswer(g, ci.k, ok, n); ci.i++; renderCi(); };
+  $('ciY').onclick = () => ans(true); $('ciN2').onclick = () => ans(false);
+  $('ciS').onclick = () => { ci.i++; renderCi(); };
+}
+function closeCi() { $('ci').hidden = true; ci = null; render(); }
+
+function splitItems(s) { return s.split(/[,،\n]+/).map((x) => x.trim()).filter(Boolean); }
 
 let toastTimer;
 function toast(msg, persist) {
@@ -486,45 +790,65 @@ function toast(msg, persist) {
 }
 $('toastBtn').addEventListener('click', () => ($('toast').hidden = true));
 
-function splitItems(s) { return s.split(/[,،\n]+/).map((x) => x.trim()).filter(Boolean); }
-function addFromText(raw) {
+/* adding: a task for the day on screen, or something already done */
+function addFromText(raw, doneNow) {
   raw = raw.trim(); if (!raw) return;
-  // "לקוחה כהן: לשלוח הצעה, להתקשר, לתאם פגישה" -> a task with sub-tasks (colon followed by a space, so 14:30 is untouched)
   let head = raw, items = [];
   const cm = raw.match(/^(.+?):\s+(.+)$/s);
   if (cm) { head = cm[1]; items = splitItems(cm[2]); }
-  const p = parseTask(head);
-  const t = { id: Date.now(), title: p.title, cat: p.cat || (filter !== 'all' ? filter : 'home'), due: p.due, hasTime: p.hasTime, done: false,
+  const p = parseTask(head), todayK = dk(new Date());
+  let due = p.due, hasTime = p.hasTime;
+  if (!due) { const d = fromDK(viewDay); d.setHours(9, 0, 0, 0); due = d.getTime(); hasTime = false; }
+  else if (viewDay !== todayK && dk(due) === todayK) { const d = fromDK(viewDay), o = new Date(due); d.setHours(o.getHours(), o.getMinutes(), 0, 0); due = d.getTime(); }
+  const t = { id: Date.now(), title: p.title, cat: p.cat || 'home', due, hasTime, done: !!doneNow,
     subs: items.map((x, i) => ({ id: Date.now() + i + 1, text: x, done: false })) };
-  tasks.push(t); save(); render();
-  toast('נוספה (' + CAT[t.cat] + '): ' + t.title + (items.length ? ' · ' + items.length + ' תתי־משימות' : '') + (t.due ? ' · ' + whenLabel(t) : ''));
+  if (doneNow) {
+    t.hasTime = false;
+    const dd = dk(due) === todayK ? new Date() : (() => { const x = new Date(due); x.setHours(12, 0, 0, 0); return x; })();
+    t.doneAt = dd.getTime();
+  }
+  tasks.push(t); save();
+  if (!doneNow) viewDay = dk(due);
+  render();
+  toast((doneNow ? 'סומן כבוצע: ' : 'נוספה ל' + dayLabel(dk(due)) + ': ') + t.title + (items.length ? ' · ' + items.length + ' תתי־משימות' : ''));
 }
 $('form').addEventListener('submit', (e) => { e.preventDefault(); addFromText($('txt').value); $('txt').value = ''; });
+$('didBtn').addEventListener('click', () => { if (!$('txt').value.trim()) return toast('כתבי מה עשית ואז לחצי על הוי הירוק.'); addFromText($('txt').value, true); $('txt').value = ''; });
 
 /* backup: copy everything out, paste it in on another device */
+function exportText() { return JSON.stringify({ v: 2, tasks: tasks, goals: G.goals.filter((g) => !g.example), log: G.log, set: G.set }); }
 $('exp').addEventListener('click', () => {
-  const text = JSON.stringify(tasks.filter((t) => !t.example));
+  const text = exportText();
   const fallback = () => {
     $('implbl').textContent = 'סמני את כל הטקסט, העתיקי אותו והדביקי באפליקציה החדשה:';
     $('impta').value = text; $('impbox').hidden = false; $('impgo').hidden = true;
     $('impta').focus(); $('impta').select();
   };
-  try { navigator.clipboard.writeText(text).then(() => toast('הועתקו ' + tasks.filter((t) => !t.example).length + ' משימות. עכשיו אפשר להדביק באפליקציה החדשה.'), fallback); } catch (e) { fallback(); }
+  try { navigator.clipboard.writeText(text).then(() => toast('הועתקו המשימות, היעדים וההיסטוריה. אפשר להדביק באפליקציה אחרת.'), fallback); } catch (e) { fallback(); }
 });
 $('imp').addEventListener('click', () => {
-  $('implbl').textContent = 'הדביקי כאן את המשימות שהועתקו';
+  $('implbl').textContent = 'הדביקי כאן את מה שהועתק';
   $('impta').value = ''; $('impgo').hidden = false; $('impbox').hidden = false; $('impta').focus();
 });
 $('impx').addEventListener('click', () => { $('impbox').hidden = true; });
 $('impgo').addEventListener('click', () => {
-  let arr;
-  try { arr = JSON.parse($('impta').value.trim()); if (!Array.isArray(arr)) throw 0; } catch (e) { toast('הטקסט לא נראה כמו משימות שהועתקו. נסי להעתיק שוב.'); return; }
+  let data;
+  try { data = JSON.parse($('impta').value.trim()); if (!data || typeof data !== 'object') throw 0; } catch (e) { toast('הטקסט לא נראה כמו משהו שהועתק. נסי להעתיק שוב.'); return; }
+  const arr = Array.isArray(data) ? data : (Array.isArray(data.tasks) ? data.tasks : []);
   const have = new Set(tasks.map((t) => t.id));
-  const add = arr.filter((t) => t && t.title && !t.example && !have.has(t.id));
-  tasks = tasks.filter((t) => !t.example).concat(add);
+  const add = arr.filter((t) => t && t.title && !have.has(t.id));
+  tasks = tasks.concat(add);
+  let ng = 0;
+  if (!Array.isArray(data)) {
+    const gh = new Set(G.goals.map((g) => g.id));
+    (data.goals || []).forEach((g) => { if (g && g.title && !gh.has(g.id)) { G.goals.push(g); ng++; } });
+    Object.keys(data.log || {}).forEach((k) => { G.log[k] = Object.assign({}, data.log[k], G.log[k] || {}); });
+    saveGoals();
+  }
   save(); render(); $('impbox').hidden = true; $('impta').value = '';
-  toast('יובאו ' + add.length + ' משימות.');
+  toast('יובאו ' + add.length + ' משימות' + (ng ? ' ו־' + ng + ' יעדים' : '') + '.');
 });
+
 
 /* in-app update (Android): the release publishes version.json next to the APK */
 const REL = 'https://github.com/baktanaenglish-hub/my-task/releases/download/latest';
@@ -568,7 +892,7 @@ $('mic').addEventListener('click', () => {
     };
     rec.onerror = () => voiceFallback();
     rec.onend = () => {
-      listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'מה צריך לזכור?';
+      listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'להוסיף משימה ליום הזה';
       if (finalText) { addFromText(finalText); $('txt').value = ''; }
     };
     rec.start();
@@ -586,10 +910,10 @@ async function nativeListen() {
     else if (e.code === 'denied') toast('אין הרשאה למיקרופון. אפשר לאשר בהגדרות הטלפון.');
     else voiceFallback();
   }
-  listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'מה צריך לזכור?';
+  listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'להוסיף משימה ליום הזה';
 }
 function voiceFallback() {
-  listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'מה צריך לזכור?';
+  listening = false; $('mic').classList.remove('live'); $('txt').placeholder = 'להוסיף משימה ליום הזה';
   $('txt').focus();
   toast('הקלטה לא זמינה כאן. לחצי על המיקרופון שבמקלדת של הטלפון ודברי.');
 }
@@ -621,7 +945,7 @@ function checkDue() {
   });
   if (changed) { save(); render(); }
 }
-setInterval(checkDue, 20000); setInterval(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('#sections') && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render(); }, 60000);
+setInterval(checkDue, 20000); setInterval(() => { const a = document.activeElement; if (!$('ci').hidden) return; if (!(a && a.closest && a.closest('#sections') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) render(); }, 60000);
 bellState(); render(); checkDue();
 if (NATIVE) {
   (async () => {
