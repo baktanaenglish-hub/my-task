@@ -11,3 +11,24 @@
 - `.github/workflows/android.yml` – בונה APK בכל עדכון, ומפרסם אותו ב־Releases.
 
 להתקנה: Releases -> latest -> `MyTasks.apk`.
+
+## חשבון וסנכרון בענן
+
+כפתור "חשבון" בראש המסך: יוצרים חשבון (אימייל + סיסמה), והיעדים, המשימות והיומן נשמרים בענן. אחרי התקנה מחדש או מכשיר אחר, מתחברים וכל הנתונים חוזרים. הנתונים נשמרים גם במכשיר, כך שהאפליקציה עובדת גם בלי אינטרנט ומסתנכרנת כשיש חיבור.
+
+הגדרה חד־פעמית (Firebase, חינמי):
+1. ב־[console.firebase.google.com](https://console.firebase.google.com) יוצרים פרויקט.
+2. Build -> Authentication -> Get started -> מפעילים **Email/Password**.
+3. Build -> Firestore Database -> Create database. בלשונית Rules מדביקים:
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{db}/documents {
+       match /users/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+4. Project settings -> General -> Your apps -> מוסיפים אפליקציית Web, ומעתיקים `apiKey` ו־`projectId`.
+5. ב־`www/index.html` ממלאים אותם בשורה `const FIREBASE = { apiKey: '', projectId: '' };`.

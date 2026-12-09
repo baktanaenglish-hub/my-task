@@ -235,6 +235,14 @@ form { display: flex; gap: 8px; align-items: stretch; }
 .ci-btns .yes { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
 .ci-btns .no { background: var(--late); border-color: var(--late); color: #fff; }
 .ci .skip { margin-top: 12px; min-height: 48px; background: none; border: none; color: var(--muted); }
+
+.acct { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.acct[hidden] { display: none; }
+.acct-in { background: var(--bg); border-radius: 18px; padding: 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.acct-in h2 { margin: 0; font-size: 1.3rem; }
+.acct-in input { width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: inherit; font-size: 1rem; }
+.acct-msg { color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+.acct-msg.err { color: var(--late); }
 </style>
 
 </head>
@@ -249,6 +257,10 @@ form { display: flex; gap: 8px; align-items: stretch; }
     <button class="icon-btn" id="bell" type="button" aria-pressed="false" aria-label="הפעלת התראות">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span id="bellTxt">התראות</span>
+    </button>
+    <button class="icon-btn" id="acctBtn" type="button" aria-label="חשבון וסנכרון">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span id="acctTxt">חשבון</span>
     </button>
   </header>
 
@@ -287,6 +299,7 @@ form { display: flex; gap: 8px; align-items: stretch; }
     <div class="eg" id="eg">ירוק = כבר עשיתי (למשל "10 דקות אנגלית"). פלוס = משימה. אפשר לכתוב "מחר" או "ביום שני".</div>
   </div>
 </div>
+<div class="acct" id="acct" hidden dir="rtl" lang="he"></div>
 <div class="ci" id="ci" hidden dir="rtl"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden dir="rtl"><span id="toastMsg"></span><button type="button" id="toastBtn">אישור</button></div>
 
@@ -399,6 +412,7 @@ function load() {
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {}
+  touchLocal();
   if (NATIVE) nativeSync();
 }
 function loadGoals() {
@@ -413,6 +427,7 @@ function loadGoals() {
 }
 function saveGoals() {
   try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {}
+  touchLocal();
   if (NATIVE) scheduleReminders();
 }
 
@@ -460,10 +475,145 @@ async function handleLaunch() {
 async function nativeResume() {
   try {
     const r = await P.TasksBridge.load();
-    if (r.dirty && r.json) { tasks = JSON.parse(r.json); try { localStorage.setItem(KEY, r.json); } catch (e) {} render(); scheduleReminders(); }
+    if (r.dirty && r.json) { tasks = JSON.parse(r.json); try { localStorage.setItem(KEY, r.json); } catch (e) {} touchLocal(); render(); scheduleReminders(); }
   } catch (e) {}
   handleLaunch();
 }
+
+
+/* ---------- account + cloud sync (Firebase Auth + Firestore, REST) ---------- */
+/* Fill these in after creating a Firebase project - see README. */
+const FIREBASE = { apiKey: 'AIzaSyBcSXMgvI_d28gKkt_n-oqAiqrZLyRF2dY', projectId: 'sport-cfddd' };
+const AKEY = 'my-account-v1', MKEY = 'my-sync-meta-v1';
+let acct = (() => { try { return JSON.parse(localStorage.getItem(AKEY)) || null; } catch (e) { return null; } })();
+let meta = (() => { try { return JSON.parse(localStorage.getItem(MKEY)) || {}; } catch (e) { return {}; } })();
+let pushTimer, syncing = false, syncMsg = '';
+const cloudReady = () => !!(FIREBASE.apiKey && FIREBASE.projectId);
+function saveMeta() { try { localStorage.setItem(MKEY, JSON.stringify(meta)); } catch (e) {} }
+function saveAcct() { try { if (acct) localStorage.setItem(AKEY, JSON.stringify(acct)); else localStorage.removeItem(AKEY); } catch (e) {} acctLabel(); }
+function touchLocal() {
+  meta.local = Date.now(); saveMeta();
+  if (acct) { clearTimeout(pushTimer); pushTimer = setTimeout(cloudPush, 1500); }
+}
+function acctLabel() { $('acctTxt').textContent = acct ? 'מחוברת' : 'חשבון'; }
+function authErr(code) {
+  const m = { EMAIL_EXISTS: 'כבר קיים חשבון עם האימייל הזה. אפשר להתחבר.', EMAIL_NOT_FOUND: 'אין חשבון עם האימייל הזה.',
+    INVALID_PASSWORD: 'סיסמה שגויה.', INVALID_LOGIN_CREDENTIALS: 'אימייל או סיסמה שגויים.', INVALID_EMAIL: 'כתובת האימייל לא תקינה.',
+    MISSING_PASSWORD: 'צריך להזין סיסמה.', USER_DISABLED: 'החשבון חסום.', TOO_MANY_ATTEMPTS_TRY_LATER: 'יותר מדי ניסיונות. כדאי לנסות שוב בעוד כמה דקות.' };
+  const k = String(code || '').split(' ')[0].split(':')[0];
+  if (/^WEAK_PASSWORD/.test(k)) return 'הסיסמה חלשה מדי (לפחות 6 תווים).';
+  return m[k] || 'משהו השתבש (' + k + '). בדקי חיבור לאינטרנט ונסי שוב.';
+}
+async function authCall(ep, body) {
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + ep + '?key=' + FIREBASE.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'ERR');
+  return j;
+}
+function setSession(j) { acct = { uid: j.localId, email: j.email || (acct && acct.email), idToken: j.idToken, refresh: j.refreshToken, exp: Date.now() + (Number(j.expiresIn) || 3600) * 1000 - 60000 }; saveAcct(); }
+async function token() {
+  if (!acct) throw new Error('NOAUTH');
+  if (Date.now() < acct.exp) return acct.idToken;
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(acct.refresh) });
+  const j = await r.json();
+  if (!r.ok) { const c = (j.error && j.error.message) || ''; if (/TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN/.test(c)) { acct = null; saveAcct(); } throw new Error('AUTH'); }
+  acct.idToken = j.id_token; acct.refresh = j.refresh_token; acct.exp = Date.now() + Number(j.expires_in) * 1000 - 60000; saveAcct();
+  return acct.idToken;
+}
+const docUrl = () => 'https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/(default)/documents/users/' + acct.uid;
+async function cloudGet() {
+  const r = await fetch(docUrl(), { headers: { Authorization: 'Bearer ' + await token() } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('GET ' + r.status);
+  const f = (await r.json()).fields || {};
+  const sv = (k) => f[k] && f[k].stringValue;
+  return { tasks: JSON.parse(sv('tasks') || '[]'), goals: sv('goals') ? JSON.parse(sv('goals')) : null, updated: Number(f.updated && f.updated.integerValue) || 0 };
+}
+async function cloudPush() {
+  if (!acct || !cloudReady() || syncing) return;
+  syncing = true;
+  try {
+    const ts = meta.local || Date.now();
+    const body = { fields: { tasks: { stringValue: JSON.stringify(tasks) }, goals: { stringValue: JSON.stringify(G) }, updated: { integerValue: String(ts) } } };
+    const r = await fetch(docUrl() + '?updateMask.fieldPaths=tasks&updateMask.fieldPaths=goals&updateMask.fieldPaths=updated', { method: 'PATCH', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('PUT ' + r.status);
+    meta.synced = ts; saveMeta(); syncMsg = 'נשמר בענן ✓';
+  } catch (e) { syncMsg = 'לא הצלחתי לשמור בענן. ננסה שוב כשיהיה חיבור.'; }
+  syncing = false; acctRender();
+}
+function applyCloud(c) {
+  tasks = c.tasks; if (c.goals && Array.isArray(c.goals.goals)) { c.goals.log = c.goals.log || {}; c.goals.set = c.goals.set || { on: true, time: '08:00' }; G = c.goals; }
+  try { localStorage.setItem(KEY, JSON.stringify(tasks)); localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {}
+  meta.local = meta.synced = c.updated; saveMeta();
+  if (NATIVE) nativeSync();
+  render();
+}
+/* first = right after signing in: decide between this device's data and the cloud's */
+async function cloudSync(first) {
+  if (!acct || !cloudReady()) return;
+  try {
+    const c = await cloudGet();
+    const hasLocal = tasks.length > 0 || G.goals.some((g) => !g.example) || Object.keys(G.log).length > 0;
+    if (!c) { meta.local = meta.local || Date.now(); await cloudPush(); return; }
+    if (first && hasLocal && c.updated !== meta.synced) {
+      if (confirm('יש נתונים בחשבון וגם במכשיר הזה.\nאישור = להשתמש במה ששמור בחשבון (הנתונים שבמכשיר הזה יוחלפו).\nביטול = להעלות את הנתונים של המכשיר הזה לחשבון.')) applyCloud(c);
+      else { meta.local = Date.now(); await cloudPush(); }
+    } else if (c.updated > (meta.synced || 0) && !((meta.local || 0) > (meta.synced || 0))) applyCloud(c);
+    else if ((meta.local || 0) > (meta.synced || 0)) await cloudPush();
+    syncMsg = 'מסונכרן ✓';
+  } catch (e) { syncMsg = e.message === 'AUTH' ? 'צריך להתחבר מחדש.' : 'אין חיבור לענן כרגע. הנתונים נשמרים במכשיר ויסונכרנו אחר כך.'; }
+  acctRender();
+}
+function acctRender() {
+  const el = $('acct'); if (el.hidden) return;
+  const msg = (t, err) => '<div class="acct-msg' + (err ? ' err' : '') + '" id="acctMsg" role="status">' + esc(t || '') + '</div>';
+  let h = '';
+  if (!cloudReady()) {
+    h = '<h2>חשבון וסנכרון</h2><p>כדי לשמור את הנתונים בחשבון צריך לחבר את האפליקציה לשירות ענן (Firebase) פעם אחת. ההוראות ב-README.</p><button class="btn" data-a="close">סגירה</button>';
+  } else if (acct) {
+    h = '<h2>החשבון שלי</h2><p dir="ltr" style="margin:0;text-align:right">' + esc(acct.email || '') + '</p><p style="margin:0">הנתונים נשמרים בחשבון, ואפשר להתחבר איתו מכל מכשיר או אחרי התקנה מחדש.</p>' + msg(syncMsg) +
+      '<button class="btn pri" data-a="sync">סנכרון עכשיו</button><button class="btn danger" data-a="out">התנתקות</button><button class="btn" data-a="close">סגירה</button>';
+  } else {
+    const reg = acctRender.reg;
+    h = '<h2>' + (reg ? 'יצירת חשבון' : 'התחברות') + '</h2><p style="margin:0">הנתונים יישמרו בחשבון, גם אם תתקיני מחדש או תיכנסי ממכשיר אחר.</p>' +
+      '<input id="aEmail" type="email" dir="ltr" autocomplete="email" placeholder="אימייל" aria-label="אימייל">' +
+      '<input id="aPass" type="password" dir="ltr" autocomplete="' + (reg ? 'new-password' : 'current-password') + '" placeholder="סיסמה (לפחות 6 תווים)" aria-label="סיסמה">' + msg(syncMsg, true) +
+      '<button class="btn pri" data-a="' + (reg ? 'reg' : 'in') + '">' + (reg ? 'יצירת חשבון' : 'התחברות') + '</button>' +
+      '<button class="btn" data-a="toggle">' + (reg ? 'יש לי כבר חשבון' : 'חשבון חדש') + '</button>' +
+      (reg ? '' : '<button class="btn" data-a="reset">שכחתי סיסמה</button>') + '<button class="btn" data-a="close">סגירה</button>';
+  }
+  const keep = el.querySelector('#aEmail') ? [$('aEmail').value, $('aPass').value] : null;
+  el.innerHTML = '<div class="acct-in" role="dialog" aria-modal="true">' + h + '</div>';
+  if (keep && $('aEmail')) { $('aEmail').value = keep[0]; $('aPass').value = keep[1]; }
+}
+function acctOpen() { syncMsg = ''; $('acct').hidden = false; acctRender(); }
+async function acctAct(a) {
+  const err = (t) => { syncMsg = t; acctRender(); };
+  if (a === 'close') { $('acct').hidden = true; return; }
+  if (a === 'toggle') { acctRender.reg = !acctRender.reg; syncMsg = ''; return acctRender(); }
+  if (a === 'out') { clearTimeout(pushTimer); if (meta.local > (meta.synced || 0)) await cloudPush(); acct = null; saveAcct(); meta = {}; saveMeta(); $('acct').hidden = true; toast('התנתקת. הנתונים נשארו במכשיר הזה.'); return; }
+  if (a === 'sync') { syncMsg = 'מסנכרנת...'; acctRender(); await cloudSync(false); return; }
+  const email = ($('aEmail').value || '').trim(), pass = $('aPass') ? $('aPass').value : '';
+  if (a === 'reset') {
+    if (!email) return err('כתבי קודם את האימייל.');
+    try { await authCall('sendOobCode', { requestType: 'PASSWORD_RESET', email }); err('נשלח מייל לאיפוס סיסמה.'); } catch (e) { err(authErr(e.message)); }
+    return;
+  }
+  if (a === 'in' || a === 'reg') {
+    syncMsg = 'רגע...'; acctRender();
+    try {
+      setSession(await authCall(a === 'reg' ? 'signUp' : 'signInWithPassword', { email, password: pass, returnSecureToken: true }));
+      acct.email = email; saveAcct();
+      meta = a === 'reg' ? { local: meta.local } : {}; saveMeta(); syncMsg = '';
+      await cloudSync(true);
+      acctRender();
+    } catch (e) { err(authErr(e.message)); }
+  }
+}
+$('acctBtn').addEventListener('click', acctOpen);
+$('acct').addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) acctAct(b.dataset.a); else if (e.target === $('acct')) $('acct').hidden = true; });
+acctLabel();
+if (acct) { cloudSync(false); document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudSync(false); }); }
 
 /* ---------- goals logic ---------- */
 function dayLabel(k) {
