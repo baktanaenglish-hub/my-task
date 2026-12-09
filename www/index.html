@@ -483,7 +483,7 @@ async function nativeResume() {
 
 /* ---------- account + cloud sync (Firebase Auth + Firestore, REST) ---------- */
 /* Fill these in after creating a Firebase project - see README. */
-const FIREBASE = { apiKey: '', projectId: '' };
+const FIREBASE = { apiKey: 'AIzaSyBcSXMgvI_d28gKkt_n-oqAiqrZLyRF2dY', projectId: 'sport-cfddd' };
 const AKEY = 'my-account-v1', MKEY = 'my-sync-meta-v1';
 let acct = (() => { try { return JSON.parse(localStorage.getItem(AKEY)) || null; } catch (e) { return null; } })();
 let meta = (() => { try { return JSON.parse(localStorage.getItem(MKEY)) || {}; } catch (e) { return {}; } })();
