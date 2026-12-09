@@ -195,6 +195,7 @@ form { display: flex; gap: 8px; align-items: stretch; }
 .wk { display: flex; gap: 4px; margin-top: 8px; }
 .wk .c { flex: 1; text-align: center; font-size: .72rem; color: var(--muted); }
 .wk .c i { display: grid; place-items: center; height: 30px; margin-top: 2px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-style: normal; font-weight: 700; font-size: .9rem; }
+.wk button.c { background: none; border: none; padding: 0; font: inherit; color: var(--muted); }
 .wk .c.ok i { background: var(--ok); border-color: var(--ok); color: var(--accent-ink); }
 .wk .c.no i { background: var(--late); border-color: var(--late); color: #fff; }
 .wk .c.off i { opacity: .35; }
@@ -475,7 +476,7 @@ function weekKeys(k) {
   return [0, 1, 2, 3, 4, 5, 6].map((i) => dk(addDays(s, i)));
 }
 function scheduled(g, k) {
-  if (g.paused || k < g.created) return false;
+  if (g.paused || k < (g.kind === 'week' ? weekKeys(g.created)[0] : g.created)) return false;
   if (g.kind === 'days') return (g.days || []).includes(fromDK(k).getDay());
   return true;
 }
@@ -619,7 +620,7 @@ function renderStats(todayK) {
     have += hv; need += nd;
     const st = streak(g);
     rows += '<article class="goal"><div class="g-top"><div><div class="g-title">' + esc(g.title) + '</div><div class="g-sub">' + esc([targetText(g), freqText(g, wk[0])].filter(Boolean).join(' · ')) + (st >= 2 ? ' · רצף ' + st + ' ימים' : '') + '</div></div><div class="g-st" style="color:var(--ink)">' + hv + '/' + nd + '</div></div>' +
-      '<div class="wk">' + wk.map((k) => { const s = status(g, k); const e = entry(g, k); return '<div class="c ' + s + (k === todayK ? ' cur' : '') + '">' + DOW[fromDK(k).getDay()] + '<i>' + (s === 'ok' ? '✓' : s === 'no' ? '✗' : s === 'pending' && k <= todayK ? '·' : '') + '</i></div>'; }).join('') + '</div></article>';
+      '<div class="wk">' + wk.map((k) => { const s = status(g, k); const e = entry(g, k); return '<button class="c ' + s + (k === todayK ? ' cur' : '') + '" data-act="goday" data-k="' + k + '" aria-label="' + esc(dayLabel(k)) + ' - לעדכון">' + DOW[fromDK(k).getDay()] + '<i>' + (s === 'ok' ? '✓' : s === 'no' ? '✗' : s === 'pending' && k <= todayK ? '·' : '') + '</i></button>'; }).join('') + '</div></article>';
   });
   h += '<div class="sum">' + (need ? 'עמדת ב־<b>' + have + '</b> מתוך <b>' + need + '</b> (' + Math.round(have / need * 100) + '%)<div class="prog-bar"><i style="width:' + Math.round(have / need * 100) + '%"></i></div>' : 'עוד אין יעדים לשבוע הזה.') + '</div>';
   h += '<section class="section"><h2>יעדים</h2><div class="list">' + (rows || '<div class="empty" style="padding:20px 12px">אין יעדים בשבוע הזה.</div>') + '</div></section>';
@@ -675,6 +676,7 @@ $('sections').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, gid = +b.dataset.gid, g = G.goals.find((x) => x.id === gid);
   if (a === 'day') { viewDay = dk(addDays(fromDK(viewDay), +b.dataset.n)); return render(); }
+  if (a === 'goday') { viewDay = b.dataset.k; view = 'today'; render(); return window.scrollTo(0, 0); }
   if (a === 'gotoday') { viewDay = dk(new Date()); return render(); }
   if (a === 'wk') { weekOff = Math.min(0, weekOff + +b.dataset.n); return render(); }
   if (a === 'checkin') return startCheckin();
