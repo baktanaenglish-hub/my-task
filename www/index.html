@@ -14,7 +14,7 @@
   --ink: #14202b;
   --muted: #5d6b78;
   --line: #dde3e8;
-  --accent: #1f4fd8;
+  --accent: #5b3ab5;
   --accent-ink: #ffffff;
   --home: #c4512f;
   --home-bg: #fbe9e2;
@@ -33,7 +33,7 @@ html { -webkit-text-size-adjust: 100%; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f161d; --surface: #18222c; --ink: #e8eef3; --muted: #93a2b0; --line: #2a3745;
-    --accent: #6f93ff; --accent-ink: #0b1220;
+    --accent: #a58bff; --accent-ink: #14102b;
     --home: #ff9a7a; --home-bg: #3a2620; --work: #9db3ff; --work-bg: #1f2a4d;
     --late: #ff8a80; --ok: #6fd6a0;
     color-scheme: dark;
@@ -41,7 +41,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 :root[data-theme="dark"] {
   --bg: #0f161d; --surface: #18222c; --ink: #e8eef3; --muted: #93a2b0; --line: #2a3745;
-  --accent: #6f93ff; --accent-ink: #0b1220;
+  --accent: #a58bff; --accent-ink: #14102b;
   --home: #ff9a7a; --home-bg: #3a2620; --work: #9db3ff; --work-bg: #1f2a4d;
   --late: #ff8a80; --ok: #6fd6a0;
   color-scheme: dark;
@@ -164,6 +164,17 @@ form { display: flex; gap: 8px; align-items: stretch; }
   background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between;
 }
 .toast button { background: none; border: 1px solid currentColor; border-radius: 8px; min-height: 36px; padding: 0 12px; color: inherit; }
+
+.hero { margin-top: 12px; border-radius: 18px; padding: 14px 16px; color: #fff; display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, #3a2a8f, #7642cd); }
+.hero .ring { flex: none; width: 84px; height: 84px; position: relative; }
+.hero svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.hero .trk { stroke: rgba(255,255,255,.28); } .hero .rp { stroke: #fff; transition: stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1); }
+.hero .mid { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.hero .mid svg { width: 36px; height: 36px; transform: none; stroke: #fff; }
+.hero .ht { font-weight: 800; font-size: 1.15rem; } .hero .hs { opacity: .85; font-size: .9rem; margin-top: 2px; }
+.hero.full .ring { animation: pop .6s ease-out; }
+@keyframes pop { 40% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .hero .rp { transition: none; } .hero.full .ring { animation: none; } }
 
 /* Daily goals */
 .daynav { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
@@ -690,6 +701,16 @@ function render() {
   $('backup').hidden = view !== 'goals';
   if (view !== 'goals') $('impbox').hidden = true;
   $('sections').innerHTML = view === 'today' ? renderToday(todayK) : view === 'stats' ? renderStats(todayK) : renderGoals();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.rp').forEach((el) => { el.style.strokeDashoffset = el.dataset.off; })));
+}
+
+const CIRC = 2 * Math.PI * 40;
+function hero(frac, centerTxt, title, sub, full) {
+  frac = Math.max(0, Math.min(1, frac));
+  return '<div class="hero' + (full ? ' full' : '') + '"><div class="ring"><svg viewBox="0 0 100 100" fill="none" stroke-width="12" stroke-linecap="round"><circle class="trk" cx="50" cy="50" r="40"/>' +
+    '<circle class="rp" cx="50" cy="50" r="40" stroke-dasharray="' + CIRC.toFixed(2) + '" style="stroke-dashoffset:' + CIRC.toFixed(2) + '" data-off="' + (CIRC * (1 - frac)).toFixed(2) + '"/></svg>' +
+    '<div class="mid">' + (full ? '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : centerTxt) + '</div></div>' +
+    '<div><div class="ht">' + title + '</div><div class="hs">' + sub + '</div></div></div>';
 }
 
 function renderToday(todayK) {
@@ -701,9 +722,10 @@ function renderToday(todayK) {
     '<button data-act="day" data-n="1" aria-label="היום הבא">‹</button></div>';
   if (gs.length) {
     const pend = gs.length - answered;
-    h += '<div class="sum"><b>' + answered + '/' + gs.length + '</b> יעדים נענו' +
-      ' · עמדת ב־<b>' + gs.filter((g) => status(g, viewDay) === 'ok').length + '</b>' +
-      '<div class="prog-bar"><i style="width:' + Math.round(answered / gs.length * 100) + '%"></i></div></div>';
+    const okn = gs.filter((g) => status(g, viewDay) === 'ok').length, all = answered === gs.length;
+    h += hero(answered / gs.length, answered + '/' + gs.length,
+      all ? (okn === gs.length ? 'יום מושלם!' : 'כל היעדים מולאו') : answered + ' מתוך ' + gs.length + ' יעדים נענו',
+      all ? 'עמדת ב־' + okn + ' מתוך ' + gs.length + ' יעדים' : 'עד עכשיו עמדת ב־' + okn, all);
     if (pend && viewDay <= todayK) h += '<div class="banner"><span>' + (isToday ? 'בוקר טוב! ' : '') + pend + ' יעדים מחכים לתשובה</span><button data-act="checkin">בואי נעבור</button></div>';
   }
   h += '<section class="section"><h2>יעדים · ' + gs.length + '</h2><div class="list">' +
@@ -772,7 +794,7 @@ function renderStats(todayK) {
     rows += '<article class="goal"><div class="g-top"><div><div class="g-title">' + esc(g.title) + '</div><div class="g-sub">' + esc([targetText(g), freqText(g, wk[0])].filter(Boolean).join(' · ')) + (st >= 2 ? ' · רצף ' + st + ' ימים' : '') + '</div></div><div class="g-st" style="color:var(--ink)">' + hv + '/' + nd + '</div></div>' +
       '<div class="wk">' + wk.map((k) => { const s = status(g, k); const e = entry(g, k); return '<button class="c ' + s + (k === todayK ? ' cur' : '') + '" data-act="goday" data-k="' + k + '" aria-label="' + esc(dayLabel(k)) + ' - לעדכון">' + DOW[fromDK(k).getDay()] + '<i>' + (s === 'ok' ? '✓' : s === 'no' ? '✗' : s === 'pending' && k <= todayK ? '·' : '') + '</i></button>'; }).join('') + '</div></article>';
   });
-  h += '<div class="sum">' + (need ? 'עמדת ב־<b>' + have + '</b> מתוך <b>' + need + '</b> (' + Math.round(have / need * 100) + '%)<div class="prog-bar"><i style="width:' + Math.round(have / need * 100) + '%"></i></div>' : 'עוד אין יעדים לשבוע הזה.') + '</div>';
+  h += need ? hero(have / need, Math.round(have / need * 100) + '%', 'עמדת ב־' + have + ' מתוך ' + need, lbl, have === need) : '<div class="sum">עוד אין יעדים לשבוע הזה.</div>';
   h += '<section class="section"><h2>יעדים</h2><div class="list">' + (rows || '<div class="empty" style="padding:20px 12px">אין יעדים בשבוע הזה.</div>') + '</div></section>';
 
   const done = tasks.filter((t) => t.done && wk.includes(doneKey(t)));
