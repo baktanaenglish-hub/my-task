@@ -427,9 +427,9 @@ function save() {
   if (NATIVE) nativeSync();
 }
 function loadGoals() {
-  try { const v = JSON.parse(localStorage.getItem(GKEY)); if (v && Array.isArray(v.goals)) { v.log = v.log || {}; v.set = v.set || { on: true, time: '08:00' }; return v; } } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem(GKEY)); if (v && Array.isArray(v.goals)) { v.log = v.log || {}; v.set = Object.assign({ on: true, time: '08:00', eveOn: true, eveTime: '20:00' }, v.set || {}); return v; } } catch (e) {}
   const c = dk(new Date());
-  return { log: {}, set: { on: true, time: '08:00' }, goals: [
+  return { log: {}, set: { on: true, time: '08:00', eveOn: true, eveTime: '20:00' }, goals: [
     { id: 1, title: 'קלוריות', type: 'number', dir: 'max', target: 1800, unit: 'קלוריות', kind: 'daily', days: [], created: c, example: true },
     { id: 2, title: 'חלבון', type: 'number', dir: 'min', target: 100, unit: 'גרם', kind: 'daily', days: [], created: c, example: true },
     { id: 3, title: 'אימון', type: 'check', kind: 'week', perWeek: 3, days: [], created: c, example: true },
@@ -462,6 +462,19 @@ async function scheduleReminders() {
       const [h, m] = G.set.time.split(':').map(Number);
       list.push({ id: 2147483100, title: 'בוקר טוב', body: 'בואי נעבור על היעדים של היום', channelId: 'reminders',
         schedule: { on: { hour: h, minute: m }, allowWhileIdle: true } });
+    }
+    if (G.set.eveOn && /^\d{1,2}:\d{2}$/.test(G.set.eveTime)) {
+      // Evening: one notification per day for the next 2 weeks, so today's can name what is still open (and be skipped when all is answered)
+      const [h, m] = G.set.eveTime.split(':').map(Number);
+      for (let i = 0; i < 14; i++) {
+        const day = addDays(startOfDay(new Date()), i), k = dk(day), at = new Date(day); at.setHours(h, m, 0, 0);
+        if (at.getTime() <= now) continue;
+        const open = goalsFor(k).filter((g) => status(g, k) === 'pending');
+        if (i === 0 && !open.length) continue;
+        const body = i === 0 ? 'נשארו ' + open.length + ' יעדים לעדכן: ' + open.slice(0, 4).map((g) => g.title).join(', ') + (open.length > 4 ? '...' : '')
+          : 'ערב טוב, בואי נעדכן אם עמדת ביעדים של היום (קלוריות, חלבון ועוד)';
+        list.push({ id: 2147483200 + i, title: 'עדכון יעדים', body, channelId: 'reminders', schedule: { at, allowWhileIdle: true } });
+      }
     }
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) {}
@@ -817,7 +830,10 @@ const PRESETS = [
 function renderGoals() {
   let h = '<div class="form-card" style="margin-top:6px"><div class="row" style="align-items:center;justify-content:space-between"><div><b>תזכורת בוקר</b><div class="g-sub">התראה יומית שמזמינה לעבור על היעדים (באפליקציה)</div></div>' +
     '<input type="checkbox" id="setOn" style="width:28px;min-height:28px;flex:none"' + (G.set.on ? ' checked' : '') + ' aria-label="תזכורת בוקר"></div>' +
-    '<div><label for="setTime">שעה</label><input type="time" id="setTime" value="' + esc(G.set.time) + '"></div></div>';
+    '<div><label for="setTime">שעה</label><input type="time" id="setTime" value="' + esc(G.set.time) + '"></div>' +
+    '<div class="row" style="align-items:center;justify-content:space-between"><div><b>תזכורת ערב</b><div class="g-sub">לעדכן אם עמדת ביעדים (קלוריות, חלבון...). מציינת איזה יעדים נשארו, ולא מופיעה אם כבר ענית על הכל</div></div>' +
+    '<input type="checkbox" id="setEveOn" style="width:28px;min-height:28px;flex:none"' + (G.set.eveOn ? ' checked' : '') + ' aria-label="תזכורת ערב"></div>' +
+    '<div><label for="setEveTime">שעה</label><input type="time" id="setEveTime" value="' + esc(G.set.eveTime) + '"></div></div>';
   h += '<section class="section"><h2>היעדים שלי · ' + G.goals.length + '</h2><div class="list">' + G.goals.map((g) =>
     '<div class="g-row"><div><div class="g-title">' + esc(g.title) + (g.example ? ' <span class="chip ex">דוגמה</span>' : '') + (g.paused ? ' <span class="chip ex">מושהה</span>' : '') + '</div><div class="g-sub">' + esc([targetText(g), freqText(g, dk(new Date()))].filter(Boolean).join(' · ')) + '</div></div>' +
     '<button data-act="gedit" data-gid="' + g.id + '">עריכה</button></div>').join('') + '</div></section>';
@@ -909,6 +925,8 @@ $('sections').addEventListener('change', (e) => {
     save(); toast('הועבר ל' + dayLabel(di.value)); return render();
   }
   if (e.target.id === 'setOn') { G.set.on = e.target.checked; saveGoals(); return; }
+  if (e.target.id === 'setEveOn') { G.set.eveOn = e.target.checked; saveGoals(); return; }
+  if (e.target.id === 'setEveTime') { if (e.target.value) { G.set.eveTime = e.target.value; saveGoals(); } return; }
   if (e.target.id === 'setTime') { if (e.target.value) { G.set.time = e.target.value; saveGoals(); } return; }
   const f = e.target.dataset && e.target.dataset.gf;
   if (f && gdraft) { gdraft[f] = e.target.value; if (f === 'type' || f === 'kind') render(); }
