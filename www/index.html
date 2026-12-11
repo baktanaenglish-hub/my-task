@@ -834,6 +834,7 @@ function renderGoals() {
     '<div class="row" style="align-items:center;justify-content:space-between"><div><b>תזכורת ערב</b><div class="g-sub">לעדכן אם עמדת ביעדים (קלוריות, חלבון...). מציינת איזה יעדים נשארו, ולא מופיעה אם כבר ענית על הכל</div></div>' +
     '<input type="checkbox" id="setEveOn" style="width:28px;min-height:28px;flex:none"' + (G.set.eveOn ? ' checked' : '') + ' aria-label="תזכורת ערב"></div>' +
     '<div><label for="setEveTime">שעה</label><input type="time" id="setEveTime" value="' + esc(G.set.eveTime) + '"></div></div>';
+  h += inboxCard();
   h += '<section class="section"><h2>היעדים שלי · ' + G.goals.length + '</h2><div class="list">' + G.goals.map((g) =>
     '<div class="g-row"><div><div class="g-title">' + esc(g.title) + (g.example ? ' <span class="chip ex">דוגמה</span>' : '') + (g.paused ? ' <span class="chip ex">מושהה</span>' : '') + '</div><div class="g-sub">' + esc([targetText(g), freqText(g, dk(new Date()))].filter(Boolean).join(' · ')) + '</div></div>' +
     '<button data-act="gedit" data-gid="' + g.id + '">עריכה</button></div>').join('') + '</div></section>';
@@ -868,6 +869,11 @@ $('sections').addEventListener('click', (e) => {
   if (a === 'gotoday') { viewDay = dk(new Date()); return render(); }
   if (a === 'wk') { weekOff = Math.min(0, weekOff + +b.dataset.n); return render(); }
   if (a === 'checkin') return startCheckin();
+  if (a === 'ibon') { G.set.inbox = randCode(); saveGoals(); return render(); }
+  if (a === 'iboff') { delete G.set.inbox; saveGoals(); return render(); }
+  if (a === 'ibcopy') return copyText(G.set.inbox, 'הקוד הועתק.');
+  if (a === 'ibrules') return copyText(INBOX_RULES, 'החוקים הועתקו. מדביקים ב־Firestore, בלשונית Rules.');
+  if (a === 'ibcheck') { inboxMsg = 'בודקת...'; render(); return inboxPull(true); }
   if (a === 'gyes' || a === 'gno') {
     if (!g) return;
     const want = a === 'gyes', e0 = entry(g, viewDay);
@@ -1109,6 +1115,80 @@ function voiceFallback() {
   $('txt').focus();
   toast('הקלטה לא זמינה כאן. לחצי על המיקרופון שבמקלדת של הטלפון ודברי.');
 }
+
+/* ---------- inbox: lets Claude add tasks without your password ---------- */
+const INBOX_RULES = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{db}/documents {\n    match /users/{uid} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n    match /inbox/{code}/items/{item} {\n      allow create: if code.size() >= 24\n        && request.resource.data.keys().hasOnly(['text', 'date', 'note', 'created'])\n        && request.resource.data.text is string && request.resource.data.text.size() < 300;\n      allow read, delete: if code.size() >= 24;\n    }\n  }\n}\n";
+let inboxMsg = '', inboxBusy = false;
+function randCode() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); }
+function copyText(t, ok) {
+  const done = () => toast(ok);
+  try { navigator.clipboard.writeText(t).then(done, () => toast('לא הצלחתי להעתיק.')); } catch (e) { toast('לא הצלחתי להעתיק.'); }
+}
+function inboxCard() {
+  const c = G.set.inbox, viaAcct = !!(acct && cloudReady());
+  let h = '<div class="form-card"><div><b>תיבת דואר</b><div class="g-sub">דרך להכניס משימות מבחוץ, למשל מאפליקציית האימונים או מ־Claude. הן נכנסות למשימות בפתיחה הבאה של האפליקציה.</div></div>' +
+    '<div class="g-sub" style="color:' + (viaAcct ? 'var(--ok)' : 'var(--late)') + ';font-weight:700">' + (viaAcct ? 'פעילה דרך החשבון שלך, בלי שום הגדרה.' : 'כדי שתעבוד בלי הגדרות, התחברי לחשבון (כפתור "חשבון" למעלה).') + '</div>';
+  h += '<details><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">אפשרות מתקדמת: קוד סודי (לכתיבה בלי חשבון)</summary>';
+  if (!c) h += '<button class="btn pri" data-act="ibon">הפעלת קוד סודי</button>';
+  else h += '<div><label>שלב 1: להדביק חוקים ב־Firestore (פעם אחת)</label><div class="g-sub">ב־Firebase Console: Firestore Database ← Rules. מחליפים את כל הטקסט בחוקים האלה ולוחצים Publish.</div><button class="btn" style="margin-top:6px" data-act="ibrules">העתקת החוקים</button></div>' +
+    '<div><label>שלב 2: הקוד הסודי שלך</label><div dir="ltr" style="font-family:monospace;font-size:.85rem;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px">' + esc(c) + '</div>' +
+    '<button class="btn" style="margin-top:6px" data-act="ibcopy">העתקת הקוד</button> <button class="btn danger" data-act="iboff">כיבוי</button></div>';
+  h += '</details><button class="btn pri" data-act="ibcheck">בדיקה עכשיו</button>' + (inboxMsg ? '<div class="g-sub" role="status">' + esc(inboxMsg) + '</div>' : '') + '</div>';
+  return h;
+}
+const inboxBase = () => 'https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/(default)/documents/inbox/' + G.set.inbox + '/items';
+function inboxTask(src, f, i) {
+  const text = f.text && f.text.stringValue; if (!text) return null;
+  const dt = f.date && f.date.stringValue, due = dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) ? (() => { const x = fromDK(dt); x.setHours(9, 0, 0, 0); return x.getTime(); })() : null;
+  const t = { id: Date.now() + i, title: text, cat: 'home', due, hasTime: false, done: false, src, fromClaude: true };
+  if (f.note && f.note.stringValue) t.note = f.note.stringValue;
+  return t;
+}
+async function inboxPull(manual) {
+  const viaCode = !!(G.set.inbox && FIREBASE.apiKey), viaAcct = !!(acct && cloudReady());
+  if ((!viaCode && !viaAcct) || inboxBusy) return;
+  inboxBusy = true; let added = 0, got = 0, msg = '';
+  try {
+    if (viaAcct) {
+      // From the signed-in account: other apps (e.g. the workout app) write inbox.<id> entries into users/<uid>
+      try {
+        const tk = await token();
+        const r = await fetch(docUrl(), { headers: { Authorization: 'Bearer ' + tk } });
+        if (r.ok) {
+          const m = (((await r.json()).fields || {}).inbox || {}).mapValue;
+          const ent = Object.entries((m && m.fields) || {});
+          for (const [key, v] of ent) {
+            const t = inboxTask('a:' + key, (v.mapValue && v.mapValue.fields) || {}, added);
+            got++; if (t && !tasks.some((x) => x.src === t.src)) { tasks.push(t); added++; }
+          }
+          if (added) { save(); render(); }
+          if (ent.length) await fetch(docUrl() + '?' + ent.map(([k]) => 'updateMask.fieldPaths=inbox.' + encodeURIComponent(k)).join('&'), { method: 'PATCH', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+        }
+      } catch (e) { msg = 'אין חיבור לחשבון כרגע.'; }
+    }
+    if (viaCode) {
+      const r = await fetch(inboxBase() + '?pageSize=100&key=' + FIREBASE.apiKey);
+      if (r.status === 403) throw new Error('RULES');
+      if (!r.ok) throw new Error('GET ' + r.status);
+      const docs = (await r.json()).documents || [];
+      let n = 0;
+      for (const d of docs) {
+        const t = inboxTask(d.name.split('/').pop(), d.fields || {}, added);
+        got++; if (t && !tasks.some((x) => x.src === t.src)) { tasks.push(t); added++; n++; }
+      }
+      if (n) { save(); render(); }
+      for (const d of docs) { try { await fetch('https://firestore.googleapis.com/v1/' + d.name + '?key=' + FIREBASE.apiKey, { method: 'DELETE' }); } catch (e) {} }
+    }
+    if (added) toast('נוספו ' + added + ' משימות מבחוץ.');
+    inboxMsg = msg || 'נבדק ב־' + p2(new Date().getHours()) + ':' + p2(new Date().getMinutes()) + (got ? ' · התקבלו ' + got : ' · אין חדש');
+  } catch (e) {
+    inboxMsg = e.message === 'RULES' ? 'אין הרשאה. צריך להדביק את החוקים ב־Firestore (שלב 1).' : 'אין חיבור כרגע.';
+  }
+  inboxBusy = false; if (manual || view === 'goals') render();
+}
+setInterval(() => { if (!document.hidden) inboxPull(false); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) inboxPull(false); });
+setTimeout(() => inboxPull(false), 3000);
 
 /* reminders while the page is open */
 async function bellState() {
